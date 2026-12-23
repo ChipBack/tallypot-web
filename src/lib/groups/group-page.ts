@@ -89,7 +89,7 @@ async function getCollections(
   groupId: number,
   ledgerTime: number,
 ): Promise<Pick<GroupPageData, "collections" | "hasAllCollections">> {
-  const ids = await newestIds("NextCollectionId");
+  const { ids, hasAll } = await newestIds("NextCollectionId");
   const records = await readStorage(
     config.contractId,
     ids.map((id) => storageKey("Collection", xdr.ScVal.scvU32(id))),
@@ -101,12 +101,11 @@ async function getCollections(
     const status = collectionStatus(collection, ledgerTime);
     return [{ ...collection, id: ids[index]!, status }];
   });
-  const oldest = ids.at(-1) ?? 0;
-  return { collections, hasAllCollections: oldest === 0 };
+  return { collections, hasAllCollections: hasAll };
 }
 
 /** Each officer has one slot, so there are never more than five to read. */
-async function getProposals(
+export async function getProposals(
   groupId: number,
   officers: string[],
 ): Promise<Proposal[]> {

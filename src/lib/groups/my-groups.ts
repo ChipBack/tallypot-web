@@ -1,7 +1,8 @@
 import { scValToNative, xdr } from "@stellar/stellar-sdk";
 import { config } from "../config";
-import { readStorage, storageKey } from "../contract-storage";
+import { newestIds, readStorage, storageKey } from "../contract-storage";
 import type { Group } from "../contract/types";
+import { xlmContractId } from "../stellar";
 import { areMembers } from "./members";
 import { fetchWalletGroups, type WalletGroups } from "./wallet-groups";
 
@@ -23,24 +24,33 @@ export interface MyGroups {
 }
 
 /**
- * The backend only tells us which groups to look at. Names and roles come from
- * the contract, so a replaced officer never looks like one here.
+ * Looks through the newest groups of the whole contract. Only when there are
+ * older ones do we need the backend to tell us which of those to look at. Names
+ * and roles always come from the contract, so a replaced officer never looks
+ * like one here.
  */
 export async function loadMyGroups(
   address: string | undefined,
   recent: number[],
 ): Promise<MyGroups> {
-  const { ids, state }: WalletGroups = address
-    ? await fetchWalletGroups(address)
-    : { ids: [], state: "current" };
-  const groups = await readGroups([...new Set([...recent, ...ids])], address);
+  const newest = address
+    ? await newestIds("NextGroupId")
+    : { ids: [], hasAll: true };
+  const older: WalletGroups =
+    address && !newest.hasAll
+      ? await fetchWalletGroups(address)
+      : { ids: [], state: "current" };
+  const groups = await readGroups(
+    [...new Set([...recent, ...newest.ids, ...older.ids])],
+    address,
+  );
   const isMine = (group: GroupSummary) => group.isOfficer || group.isMember;
   return {
     mine: groups.filter(isMine).sort((a, b) => b.id - a.id),
     others: groups.filter(
       (group) => !isMine(group) && recent.includes(group.id),
     ),
-    state,
+    state: older.state,
   };
 }
 
@@ -58,6 +68,7 @@ async function readGroups(
   return records.flatMap((record, index) => {
     if (!record) return [];
     const group = scValToNative(record) as Group;
+    if (group.token !== xlmContractId) return [];
     return [
       {
         id: ids[index]!,

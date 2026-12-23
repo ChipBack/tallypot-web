@@ -20,7 +20,7 @@ export async function getPayouts(
   collectionId: number,
   approvedPayout: number | null,
 ): Promise<PayoutDetails[]> {
-  const ids = await newestIds("NextPayoutId");
+  const { ids } = await newestIds("NextPayoutId");
   if (approvedPayout !== null && !ids.includes(approvedPayout)) {
     ids.push(approvedPayout);
   }

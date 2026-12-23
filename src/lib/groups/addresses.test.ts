@@ -3,13 +3,15 @@ import { describe, expect, it } from "vitest";
 import {
   addressesToAdd,
   listProblem,
-  markMembers,
+  markKnown,
   otherOfficerProblems,
   parseAddressList,
 } from "./addresses";
+import { NO_WALLET } from "./missing-wallets";
 
 const people = Array.from({ length: 21 }, () => Keypair.random().publicKey());
 const [ana, ben, mia] = people as [string, string, string];
+const none = new Set<string>();
 const statuses = (text: string) =>
   parseAddressList(text).map(({ status }) => status);
 
@@ -42,11 +44,12 @@ describe("parseAddressList", () => {
   });
 });
 
-describe("markMembers", () => {
+describe("markKnown", () => {
   it("leaves out people who are already in the group", () => {
-    const list = markMembers(
+    const list = markKnown(
       parseAddressList(`${ana} ${ben} ${ana} nonsense`),
       new Set([ana]),
+      new Set(),
     );
     expect(list.map(({ status }) => status)).toEqual([
       "member",
@@ -55,6 +58,16 @@ describe("markMembers", () => {
       "invalid",
     ]);
     expect(addressesToAdd(list)).toEqual([ben]);
+  });
+
+  it("refuses an address that has no wallet", () => {
+    const list = markKnown(
+      parseAddressList(`${ana} ${ben}`),
+      new Set(),
+      new Set([ben]),
+    );
+    expect(list[1]).toMatchObject({ status: "invalid", problem: NO_WALLET });
+    expect(listProblem(list)).toMatch(/One entry/);
   });
 });
 
@@ -75,22 +88,22 @@ describe("listProblem", () => {
 
     const tooMany = parseAddressList(people.join(" "));
     expect(listProblem(tooMany)).toMatch(/This list has 21/);
-    expect(listProblem(markMembers(tooMany, new Set([ana])))).toBeUndefined();
+    expect(listProblem(markKnown(tooMany, new Set([ana]), new Set()))).toBeUndefined();
   });
 });
 
 describe("otherOfficerProblems", () => {
   it("accepts two to four other officers", () => {
-    expect(otherOfficerProblems(ana, [ben, mia, "", ""])).toEqual(
+    expect(otherOfficerProblems(ana, [ben, mia, "", ""], none)).toEqual(
       Array(4).fill(undefined),
     );
     expect(
-      otherOfficerProblems(ana, people.slice(1, 5)).filter(Boolean),
+      otherOfficerProblems(ana, people.slice(1, 5), none).filter(Boolean),
     ).toEqual([]);
   });
 
   it("needs the first two", () => {
-    expect(otherOfficerProblems(ana, [ben, "", mia, ""])).toEqual([
+    expect(otherOfficerProblems(ana, [ben, "", mia, ""], none)).toEqual([
       undefined,
       "Enter an address.",
       undefined,
@@ -99,15 +112,21 @@ describe("otherOfficerProblems", () => {
   });
 
   it("refuses the creator, repeats and bad addresses", () => {
-    const [own, first, repeated, bad] = otherOfficerProblems(ana, [
+    const [own, first, repeated, bad] = otherOfficerProblems(
       ana,
-      ben,
-      ben,
-      "GABC",
-    ]);
+      [ana, ben, ben, "GABC"],
+      none,
+    );
     expect(own).toMatch(/your own address/);
     expect(first).toBeUndefined();
     expect(repeated).toMatch(/already in the list/);
     expect(bad).toMatch(/not a full Stellar address/);
+  });
+
+  it("refuses an officer whose wallet does not exist", () => {
+    expect(otherOfficerProblems(ana, [ben, mia], new Set([mia]))).toEqual([
+      undefined,
+      NO_WALLET,
+    ]);
   });
 });

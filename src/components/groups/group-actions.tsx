@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Group } from "@/lib/contract/types";
 import {
   addMembers,
@@ -6,12 +7,18 @@ import {
   type OfficerSwap,
   proposeOfficerChange,
 } from "@/lib/groups/calls";
+import { findOpenedCollection } from "@/lib/groups/created";
 import {
   DEMO_WAIT,
   type NewCollection,
   targetWarning,
 } from "@/lib/groups/new-collection";
 import type { Proposal } from "@/lib/groups/proposals";
+import {
+  waitForMembers,
+  waitForOfficer,
+  waitForProposal,
+} from "@/lib/groups/settled";
 import { formatDate, formatDuration } from "@/lib/time";
 import type { Action } from "../action-dialog";
 import { Amount } from "../ui/amount";
@@ -40,7 +47,10 @@ export function addMembersAction(
     ),
     confirm: `Add ${people}`,
     call: addMembers(officer, groupId, addresses),
-    done: () => ({ tone: "success", message: `You added ${people}.` }),
+    done: async () => {
+      await waitForMembers(groupId, addresses);
+      return { tone: "success", message: `You added ${people}.` };
+    },
   };
 }
 
@@ -49,6 +59,8 @@ export function openCollectionAction(
   groupId: number,
   { member_count }: Group,
   collection: NewCollection,
+  /** The latest ledger before this is sent. */
+  since: number,
 ): Action {
   const { title, amount, target, deadline, notice } = collection;
   const warning = targetWarning(amount, target, member_count);
@@ -82,10 +94,25 @@ export function openCollectionAction(
     ),
     confirm: "Open the collection",
     call: openCollection(officer, groupId, collection),
-    done: () => ({
-      tone: "success",
-      message: "The collection is open. Members can pay into it now.",
-    }),
+    done: async (hash) => {
+      const id = await findOpenedCollection(groupId, title, { since, hash });
+      return {
+        tone: "success",
+        message: (
+          <>
+            The collection is open. Members can pay into it now.{" "}
+            {id !== undefined && (
+              <Link
+                href={`/collections/${id}`}
+                className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+              >
+                Go to collection {id}
+              </Link>
+            )}
+          </>
+        ),
+      };
+    },
   };
 }
 
@@ -107,10 +134,14 @@ export function proposeOfficerAction(
     ),
     confirm: "Ask for this change",
     call: proposeOfficerChange(officer, groupId, swap),
-    done: () => ({
-      tone: "success",
-      message: "Your request is in. Another officer has 14 days to approve it.",
-    }),
+    done: async () => {
+      await waitForProposal(groupId, officer, swap);
+      return {
+        tone: "success",
+        message:
+          "Your request is in. Another officer has 14 days to approve it on this page.",
+      };
+    },
   };
 }
 
@@ -136,9 +167,12 @@ export function approveOfficerAction(
     ),
     confirm: "Replace the officer",
     call: approveOfficerChange(officer, groupId, proposal),
-    done: () => ({
-      tone: "success",
-      message: "Done. The new officer has taken over.",
-    }),
+    done: async () => {
+      await waitForOfficer(groupId, proposal.new);
+      return {
+        tone: "success",
+        message: "Done. The new officer has taken over.",
+      };
+    },
   };
 }

@@ -11,11 +11,13 @@ import {
 } from "@/lib/groups/new-collection";
 import { estimateLedgerTime } from "@/lib/ledger-clock";
 import { parseXlm } from "@/lib/money";
+import { rpcServer } from "@/lib/stellar";
 import { formatDuration } from "@/lib/time";
 import type { Action } from "../action-dialog";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/notice";
 import { TextField } from "../ui/text-field";
+import { useAction } from "../use-action";
 import { useLoad } from "../use-load";
 import { openCollectionAction } from "./group-actions";
 import { RadioChoice } from "./radio-choice";
@@ -32,6 +34,7 @@ export function NewCollectionForm({
   onAction: (action: Action) => void;
   onClose: () => void;
 }) {
+  const { pending, error, run } = useAction();
   const shortestWait = useLoad(getShortestWait);
   const [deadlines] = useState(() => deadlineChoices(estimateLedgerTime()));
   const { problems, setProblems, clearProblem } = useFieldProblems();
@@ -56,7 +59,12 @@ export function NewCollectionForm({
     );
     setProblems("problems" in result ? result.problems : {});
     if ("problems" in result) return;
-    onAction(openCollectionAction(officer, id, group, result.collection));
+    void run(async () => {
+      const { sequence } = await rpcServer.getLatestLedger();
+      onAction(
+        openCollectionAction(officer, id, group, result.collection, sequence),
+      );
+    });
   }
 
   return (
@@ -109,12 +117,16 @@ export function NewCollectionForm({
       {shortestWait.error && (
         <Notice tone="error">{shortestWait.error}</Notice>
       )}
+      {error && <Notice tone="error">{error}</Notice>}
       <div className="grid gap-3 sm:grid-cols-2">
         {shortestWait.error ? (
           <Button onClick={shortestWait.reload}>Try again</Button>
         ) : (
-          <Button type="submit" disabled={shortestWait.data === undefined}>
-            Continue
+          <Button
+            type="submit"
+            disabled={pending || shortestWait.data === undefined}
+          >
+            {pending ? "Checking…" : "Continue"}
           </Button>
         )}
         <Button variant="secondary" onClick={onClose}>

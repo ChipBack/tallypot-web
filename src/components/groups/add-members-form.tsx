@@ -1,15 +1,16 @@
 "use client";
 
-import { type SubmitEvent, useState } from "react";
+import { type SubmitEvent, useRef, useState } from "react";
 import {
   addressesToAdd,
   type ListedAddress,
   listProblem,
-  markMembers,
+  markKnown,
   MAX_ADDRESSES,
   parseAddressList,
 } from "@/lib/groups/addresses";
 import { findMembers } from "@/lib/groups/members";
+import { findMissingWallets } from "@/lib/groups/missing-wallets";
 import type { Action } from "../action-dialog";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/notice";
@@ -27,16 +28,20 @@ const STATUS = {
 
 export function AddMembersForm({
   groupId,
+  officers,
   officer,
   onAction,
   onClose,
 }: {
   groupId: number;
+  officers: string[];
+  /** The officer who is adding people. */
   officer: string;
   onAction: (action: Action) => void;
   onClose: () => void;
 }) {
   const { pending, error, run } = useAction();
+  const field = useRef<HTMLInputElement>(null);
   const [list, setList] = useState<ListedAddress[]>();
   const problem = list && listProblem(list);
   const ready = list && !problem ? addressesToAdd(list) : [];
@@ -46,9 +51,21 @@ export function AddMembersForm({
     const text = String(new FormData(event.currentTarget).get("addresses"));
     void run(async () => {
       const parsed = parseAddressList(text);
-      const members = await findMembers(groupId, addressesToAdd(parsed));
-      setList(markMembers(parsed, members));
+      const people = addressesToAdd(parsed);
+      const [members, missing] = await Promise.all([
+        findMembers(groupId, people),
+        findMissingWallets(people),
+      ]);
+      setList(markKnown(parsed, members, missing));
     });
+  }
+
+  function addOfficers() {
+    if (!field.current) return;
+    const text = field.current.value.trim();
+    const others = officers.filter((address) => !text.includes(address));
+    field.current.value = [text, ...others].filter(Boolean).join("\n");
+    setList(undefined);
   }
 
   return (
@@ -64,15 +81,26 @@ export function AddMembersForm({
         Add members
       </h3>
       <TextField
+        ref={field}
         name="addresses"
         label="Wallet addresses"
         rows={5}
         error={problem}
-        hint={`Paste up to ${MAX_ADDRESSES}, on separate lines or with spaces or commas between them. Officers who want to pay need to be added too, and that includes you.`}
+        hint={`Paste up to ${MAX_ADDRESSES}, on separate lines or with spaces or commas between them. People find theirs under My address in the menu.`}
         autoCapitalize="characters"
         spellCheck={false}
         className="text-base!"
       />
+      <p className="text-sm text-muted">
+        Officers can only pay if they are members too.{" "}
+        <button
+          type="button"
+          className="min-h-11 cursor-pointer text-base text-primary underline underline-offset-4"
+          onClick={addOfficers}
+        >
+          Add all the officers
+        </button>
+      </p>
       {error && <Notice tone="error">{error}</Notice>}
       {list && list.length > 0 && <CheckedList list={list} />}
       {list && !problem && ready.length === 0 && (

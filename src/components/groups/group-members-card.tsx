@@ -30,6 +30,7 @@ export function GroupMembersCard({
         (form === "members" ? (
           <AddMembersForm
             groupId={data.id}
+            officers={group.officers}
             officer={viewer.address}
             onAction={onAction}
             onClose={() => onForm(undefined)}

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useRef, useState } from "react";
 import { otherOfficerProblems } from "@/lib/groups/addresses";
+import { findMissingWallets } from "@/lib/groups/missing-wallets";
 import { rememberGroup } from "@/lib/groups/recent";
 import { rpcServer } from "@/lib/stellar";
 import { textProblem } from "@/lib/text";
@@ -60,16 +61,20 @@ function CreateGroupForm({ creator }: { creator: string }) {
     const read = (field: string) => String(form.get(field)).trim();
     const name = read("name");
     const others = OTHER_OFFICERS.map((field) => read(field.name));
-    const found: Record<string, string | undefined> = {
-      name: textProblem(name, "Give the group a name."),
-    };
-    otherOfficerProblems(creator, others).forEach((problem, index) => {
-      found[OTHER_OFFICERS[index]!.name] = problem;
-    });
-    setProblems(found);
-    if (Object.values(found).some(Boolean)) return;
 
     void run(async () => {
+      const missing = await findMissingWallets(others);
+      const found: Record<string, string | undefined> = {
+        name: textProblem(name, "Give the group a name."),
+      };
+      otherOfficerProblems(creator, others, missing).forEach(
+        (problem, index) => {
+          found[OTHER_OFFICERS[index]!.name] = problem;
+        },
+      );
+      setProblems(found);
+      if (Object.values(found).some(Boolean)) return;
+
       const { sequence } = await rpcServer.getLatestLedger();
       setAction(
         createGroupAction({
@@ -119,7 +124,7 @@ function CreateGroupForm({ creator }: { creator: string }) {
             error={problems[name]}
             hint={
               index === 0
-                ? "Ask each officer for the wallet address on their My wallet page."
+                ? "Ask each officer for the wallet address on their My address page."
                 : undefined
             }
             autoCapitalize="characters"

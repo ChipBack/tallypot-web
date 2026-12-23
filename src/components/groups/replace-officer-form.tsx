@@ -3,12 +3,14 @@
 import type { SubmitEvent } from "react";
 import { addressProblem } from "@/lib/address";
 import type { GroupPageData } from "@/lib/groups/group-page";
+import { findMissingWallets, NO_WALLET } from "@/lib/groups/missing-wallets";
 import { proposalState, replaceableOfficers } from "@/lib/groups/proposals";
 import type { Action } from "../action-dialog";
 import { Address } from "../ui/address";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/notice";
 import { TextField } from "../ui/text-field";
+import { useAction } from "../use-action";
 import { proposeOfficerAction } from "./group-actions";
 import { RadioChoice } from "./radio-choice";
 import { useFieldProblems } from "./use-field-problems";
@@ -25,6 +27,7 @@ export function ReplaceOfficerForm({
   onClose: () => void;
 }) {
   const { problems, setProblems, clearProblem } = useFieldProblems();
+  const { pending, error, run } = useAction();
   const hasOpenRequest = proposals.some(
     (proposal) =>
       proposal.proposer === officer &&
@@ -36,17 +39,21 @@ export function ReplaceOfficerForm({
     const form = new FormData(event.currentTarget);
     const old = String(form.get("old") ?? "");
     const replacement = String(form.get("new")).trim();
-    const found = {
-      old: old ? undefined : "Pick the officer to replace.",
-      new:
-        addressProblem(replacement) ??
-        (group.officers.includes(replacement)
-          ? "This person is already an officer."
-          : undefined),
-    };
-    setProblems(found);
-    if (found.old || found.new) return;
-    onAction(proposeOfficerAction(officer, id, { old, new: replacement }));
+    void run(async () => {
+      const missing = await findMissingWallets([replacement]);
+      const found = {
+        old: old ? undefined : "Pick the officer to replace.",
+        new:
+          addressProblem(replacement) ??
+          (group.officers.includes(replacement)
+            ? "This person is already an officer."
+            : undefined) ??
+          (missing.has(replacement) ? NO_WALLET : undefined),
+      };
+      setProblems(found);
+      if (found.old || found.new) return;
+      onAction(proposeOfficerAction(officer, id, { old, new: replacement }));
+    });
   }
 
   return (
@@ -98,8 +105,11 @@ export function ReplaceOfficerForm({
         spellCheck={false}
         className="text-base!"
       />
+      {error && <Notice tone="error">{error}</Notice>}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Button type="submit">Continue</Button>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Checking…" : "Continue"}
+        </Button>
         <Button variant="secondary" onClick={onClose}>
           Close
         </Button>

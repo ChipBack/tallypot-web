@@ -44,13 +44,13 @@ export async function readStorage(
 }
 
 /**
- * The IDs of the newest records of one kind, newest first. The contract numbers
- * each kind in one sequence for everybody, and keeps the next number in
- * `counter`.
+ * The IDs of the newest records of one kind, newest first, and whether that is
+ * all of them. The contract numbers each kind in one sequence for everybody, and
+ * keeps the next number in `counter`.
  */
 export async function newestIds(
-  counter: "NextCollectionId" | "NextPayoutId",
-): Promise<number[]> {
+  counter: "NextGroupId" | "NextCollectionId" | "NextPayoutId",
+): Promise<{ ids: number[]; hasAll: boolean }> {
   const [contract] = await readStorage(config.contractId, [
     xdr.ScVal.scvLedgerKeyContractInstance(),
   ]);
@@ -63,10 +63,11 @@ export async function newestIds(
   );
   // The contract writes the number with the first record.
   const next = entry ? (scValToNative(entry.val) as number) : 0;
-  return Array.from(
-    { length: Math.min(next, NEWEST_RECORDS) },
-    (_, index) => next - 1 - index,
-  );
+  const length = Math.min(next, NEWEST_RECORDS);
+  return {
+    ids: Array.from({ length }, (_, index) => next - 1 - index),
+    hasAll: length === next,
+  };
 }
 
 export async function contractExists(contractId: string): Promise<boolean> {

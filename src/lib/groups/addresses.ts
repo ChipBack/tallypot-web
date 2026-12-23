@@ -1,4 +1,5 @@
 import { addressProblem } from "../address";
+import { NO_WALLET } from "./missing-wallets";
 
 /** The most members the contract adds in one call. */
 export const MAX_ADDRESSES = 20;
@@ -26,15 +27,20 @@ export function parseAddressList(text: string): ListedAddress[] {
     });
 }
 
-export function markMembers(
+/** Adds what the network knows about the new addresses in a list. */
+export function markKnown(
   list: ListedAddress[],
   members: ReadonlySet<string>,
+  missingWallets: ReadonlySet<string>,
 ): ListedAddress[] {
-  return list.map((entry) =>
-    entry.status === "new" && members.has(entry.address)
-      ? { ...entry, status: "member" }
-      : entry,
-  );
+  return list.map((entry) => {
+    if (entry.status !== "new") return entry;
+    if (members.has(entry.address)) return { ...entry, status: "member" };
+    if (missingWallets.has(entry.address)) {
+      return { ...entry, status: "invalid", problem: NO_WALLET };
+    }
+    return entry;
+  });
 }
 
 export function addressesToAdd(list: ListedAddress[]): string[] {
@@ -66,6 +72,7 @@ export function listProblem(list: ListedAddress[]): string | undefined {
 export function otherOfficerProblems(
   creator: string,
   others: string[],
+  missingWallets: ReadonlySet<string>,
 ): (string | undefined)[] {
   return others.map((address, index) => {
     if (!address && index >= 2) return undefined;
@@ -77,6 +84,6 @@ export function otherOfficerProblems(
     if (others.indexOf(address) < index) {
       return "This address is already in the list. Each officer needs their own wallet.";
     }
-    return undefined;
+    return missingWallets.has(address) ? NO_WALLET : undefined;
   });
 }

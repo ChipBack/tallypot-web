@@ -92,8 +92,7 @@ function Mine({
           <h2 className="text-lg font-semibold">No groups yet</h2>
           <p className="text-pretty text-muted">
             Create one, or send your wallet address to an officer so they can
-            add you. A new group can take a few seconds to show up here. If an
-            older one is missing, open it by its number.
+            add you.
           </p>
         </Card>
       )}

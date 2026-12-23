@@ -1,5 +1,5 @@
 import { createGroup } from "@/lib/groups/calls";
-import { findCreatedGroup } from "@/lib/groups/created-group";
+import { findCreatedGroup } from "@/lib/groups/created";
 import type { Action } from "../action-dialog";
 import { Points } from "../ui/points";
 import { AddressList } from "./address-list";
@@ -37,7 +37,7 @@ export function createGroupAction({
     confirm: "Create the group",
     call: createGroup(creator, name, others),
     done: async (hash) => {
-      const id = await findCreatedGroup(creator, since, hash);
+      const id = await findCreatedGroup(creator, { since, hash });
       if (id === undefined) {
         return {
           tone: "warning",
