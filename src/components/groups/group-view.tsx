@@ -1,0 +1,155 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import type { CallOutcome } from "@/lib/calls/settlement";
+import { type GroupPageData, loadGroupPage } from "@/lib/groups/group-page";
+import { proposalState } from "@/lib/groups/proposals";
+import { rememberGroup } from "@/lib/groups/recent";
+import { type Action, ActionDialog } from "../action-dialog";
+import { Button } from "../ui/button";
+import { Notice } from "../ui/notice";
+import { useLoad } from "../use-load";
+import { useRefresh } from "../use-refresh";
+import { useWallet } from "../wallet-provider";
+import { CollectionsCard } from "./collections-card";
+import { GroupMembersCard } from "./group-members-card";
+import { GroupOfficersCard } from "./group-officers-card";
+import { InviteCard, JoinCard } from "./invite-cards";
+import { ProposalCard } from "./proposal-card";
+
+const REFRESH_MS = 15_000;
+
+/** Which form is open. Only one at a time, to keep the page calm. */
+export type GroupForm = "members" | "collection" | "officer";
+
+/** What every part of the group page gets. */
+export interface GroupPartProps {
+  data: GroupPageData;
+  form: GroupForm | undefined;
+  onForm: (form: GroupForm | undefined) => void;
+  onAction: (action: Action) => void;
+}
+
+export function GroupView({ id }: { id: number }) {
+  const { wallet } = useWallet();
+  const viewer = wallet.status === "signed-in" ? wallet.address : undefined;
+  const [membersPage, setMembersPage] = useState(0);
+  const { data, error, reload } = useLoad(
+    useCallback(
+      () => loadGroupPage(id, viewer, membersPage),
+      [id, viewer, membersPage],
+    ),
+  );
+  useRefresh(reload, REFRESH_MS);
+
+  const exists = data !== undefined;
+  useEffect(() => {
+    if (exists) rememberGroup(id);
+  }, [exists, id]);
+
+  if (!data) {
+    return error ? (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold tracking-tight">Group {id}</h1>
+        <Notice tone="error">{error}</Notice>
+        <Button variant="secondary" onClick={reload}>
+          Try again
+        </Button>
+      </div>
+    ) : (
+      <Notice tone="info">Loading group {id}…</Notice>
+    );
+  }
+  // After signing in or out, the last data is still about someone else.
+  const isCurrent = data.viewer?.address === viewer;
+  return (
+    <GroupPage
+      key={viewer}
+      data={isCurrent ? data : { ...data, viewer: undefined }}
+      signedIn={viewer !== undefined}
+      stale={error !== undefined}
+      reload={reload}
+      onMembersPage={setMembersPage}
+    />
+  );
+}
+
+function GroupPage({
+  data,
+  signedIn,
+  stale,
+  reload,
+  onMembersPage,
+}: {
+  data: GroupPageData;
+  signedIn: boolean;
+  stale: boolean;
+  reload: () => Promise<void>;
+  onMembersPage: (page: number) => void;
+}) {
+  const [action, setAction] = useState<Action>();
+  const [form, setForm] = useState<GroupForm>();
+  const { group, proposals, viewer, ledgerTime } = data;
+  const parts: GroupPartProps = {
+    data,
+    form,
+    onForm: setForm,
+    onAction: setAction,
+  };
+  const belongs = viewer?.isOfficer || viewer?.isMember;
+
+  // A form stays as it was until its call goes through.
+  function settled({ status }: CallOutcome) {
+    if (status !== "failed") setForm(undefined);
+    return reload();
+  }
+
+  return (
+    <div data-wide className="space-y-6">
+      <div className="space-y-2">
+        <p className="text-muted">Group {data.id}</p>
+        <h1 className="text-3xl font-bold tracking-tight text-balance wrap-anywhere sm:text-4xl">
+          {group.name || "Group without a name"}
+        </h1>
+      </div>
+      {stale && (
+        <Notice tone="warning">
+          We cannot reach the network right now, so this page may be out of
+          date. We keep trying.
+        </Notice>
+      )}
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <div className="space-y-6">
+          {proposals
+            .filter((proposal) => {
+              return proposalState(proposal, group, ledgerTime) === "open";
+            })
+            .map((proposal) => (
+              <ProposalCard
+                key={proposal.proposer}
+                data={data}
+                proposal={proposal}
+                onAction={setAction}
+              />
+            ))}
+          {!belongs && (!signedIn || viewer) && (
+            <JoinCard address={viewer?.address} />
+          )}
+          <CollectionsCard {...parts} />
+          {belongs && <InviteCard data={data} />}
+        </div>
+        <div className="space-y-6">
+          <GroupOfficersCard {...parts} />
+          <GroupMembersCard {...parts} onPage={onMembersPage} />
+        </div>
+      </div>
+      {action && (
+        <ActionDialog
+          action={action}
+          onSettled={settled}
+          onClose={() => setAction(undefined)}
+        />
+      )}
+    </div>
+  );
+}
