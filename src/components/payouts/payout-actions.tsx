@@ -1,4 +1,4 @@
-import { waitFor } from "@/lib/calls/reads";
+import { waitFor } from "@/lib/reads";
 import {
   approvePayout,
   cancelPayout,

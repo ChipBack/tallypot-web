@@ -8,6 +8,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { retry as retryRead } from "@/lib/reads";
 import * as wallet from "@/lib/wallet/wallet";
 
 export type WalletState =
@@ -68,7 +69,7 @@ export function useWallet(): WalletContextValue {
 async function reopenWallet(): Promise<WalletState> {
   if (!wallet.isPasskeySupported()) return { status: "unsupported" };
   try {
-    const address = await wallet.restoreWallet();
+    const address = await retryRead(wallet.restoreWallet);
     return address
       ? { status: "signed-in", address }
       : { status: "signed-out" };

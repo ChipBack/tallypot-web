@@ -2,12 +2,12 @@ import { rpc, type xdr } from "@stellar/stellar-sdk";
 import type { AssembledTransaction } from "@stellar/stellar-sdk/contract";
 import { contractErrorCode, contractErrorMessage } from "../contract-errors";
 import { UserError } from "../errors";
+import { retry } from "../reads";
 import { assertRelayReachable, relayedHash, relayRefusal } from "../relay";
 import { rpcServer } from "../stellar";
 import { loadKit } from "../wallet/kit";
 import { type CallOutcome, settleCall } from "./settlement";
 import { isSignatureUsed } from "./signature";
-import { retry } from "./reads";
 
 /** How long a signature is valid: about 5 minutes. */
 const CALL_LEDGERS = 60;

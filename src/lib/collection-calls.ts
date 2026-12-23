@@ -6,6 +6,7 @@ import {
   tokenErrorMessage,
 } from "./contract-errors";
 import { getPayout } from "./payouts/payouts";
+import { retry } from "./reads";
 import { chipback } from "./stellar";
 
 // Every call here names the person who signs it, except the ones that say
@@ -33,7 +34,7 @@ export async function checkPayment(
   collectionId: number,
 ): Promise<{ problem?: string }> {
   const { prepare, explain } = pay(member, collectionId);
-  const code = simulationErrorCode(await prepare());
+  const code = simulationErrorCode(await retry(prepare));
   return code === undefined ? {} : { problem: explain!(code) };
 }
 

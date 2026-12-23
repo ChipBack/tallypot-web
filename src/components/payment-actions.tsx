@@ -1,4 +1,4 @@
-import { waitFor } from "@/lib/calls/reads";
+import { waitFor } from "@/lib/reads";
 import { chipBack, pay, refund } from "@/lib/collection-calls";
 import { type CollectionDetails, readMembership } from "@/lib/collections";
 import { chipBackShare } from "@/lib/payouts/rules";
