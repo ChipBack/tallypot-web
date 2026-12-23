@@ -15,6 +15,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:browser": "node --env-file=.env.local scripts/browser-check.ts",
+    "test:groups": "node --env-file=.env.local scripts/groups-check.ts",
     "generate:contract": "node --env-file=.env.local scripts/generate-contract.ts"
   },
   "dependencies": {
