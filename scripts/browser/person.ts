@@ -34,12 +34,16 @@ export class Person {
   }
 
   async readAddress(): Promise<string> {
+    // The menu appears once the wallet is open.
+    await this.page.getByRole("button", { name: "Menu" }).waitFor();
+    await this.page.goto(`${WEB_URL}/address`);
     const text = await this.page.getByText(/^C[A-Z2-7]{55}$/).textContent();
     assert(text);
     return text;
   }
 
   async getTestMoney(): Promise<void> {
+    await this.openWallet();
     await this.page.getByRole("button", { name: "Get test money" }).click();
     await this.page.getByText(/^9,\d{3}/).first().waitFor();
   }

@@ -138,18 +138,23 @@ try {
   console.log("\nSending money out");
   const before = await balanceOf(officer);
   await mia.openWallet();
+  await mia.screenshot("14-wallet");
+  await mia.click("Menu");
+  await mia.screenshot("15-menu");
+  await mia.page.getByRole("link", { name: "Send money" }).click();
   await mia.page.getByLabel("Send to").fill(officer);
   await mia.page.getByLabel("Amount in XLM").fill("7.25");
-  await mia.screenshot("14-wallet");
+  await mia.screenshot("16-send-money");
   await mia.expectChange(-(725n * XLM) / 100n, async () => {
     await mia.click("Continue");
     await mia.page.getByRole("dialog").waitFor();
-    await mia.screenshot("15-send-money-confirm");
+    await mia.screenshot("17-send-money-confirm");
     await mia.confirm("Send 7.25 XLM", "was sent");
   });
   await mia.closeDialog();
   assert.equal((await balanceOf(officer)) - before, (725n * XLM) / 100n);
 
+  await mia.click("Menu");
   await mia.click("Sign out");
   await mia.click("Sign in");
   assert.equal(await mia.readAddress(), mia.address);
@@ -192,7 +197,7 @@ try {
     await ben!.screenshot("22-approve-confirm");
     await ben!.confirm(/^Approve/, "Approved.");
     await ben!.closeDialog();
-    await ben!.sees("A payout is waiting");
+    await ben!.sees("This payout can leave in");
     await ben!.screenshot("23-waiting-officer");
   }
 } finally {
