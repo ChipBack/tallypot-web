@@ -7,6 +7,7 @@ import { rpcServer } from "../stellar";
 import { loadKit } from "../wallet/kit";
 import { type CallOutcome, settleCall } from "./settlement";
 import { isSignatureUsed } from "./signature";
+import { retry } from "./reads";
 
 /** How long a signature is valid: about 5 minutes. */
 const CALL_LEDGERS = 60;
@@ -44,14 +45,14 @@ export async function sendCall(
   { onStage, signal }: CallProgress,
 ): Promise<CallOutcome> {
   onStage("connecting");
-  const transaction = await prepare();
+  const transaction = await retry(prepare);
   const code = simulationErrorCode(transaction);
   if (code !== undefined) throw new UserError(explain(code));
   await assertRelayReachable();
   const { kit } = await loadKit();
   if (!kit.relayer) throw new Error("The wallet kit has no relay");
 
-  const { sequence } = await rpcServer.getLatestLedger();
+  const { sequence } = await retry(() => rpcServer.getLatestLedger());
   const expiresAtLedger = sequence + CALL_LEDGERS;
   let ready = transaction;
   if (!hasHappened) {

@@ -108,6 +108,19 @@ describe("sendCall", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it("tries again when the connection drops before anything is sent", async () => {
+    vi.useFakeTimers();
+    const prepare = vi
+      .fn(signed.prepare)
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const sending = sendCall({ prepare }, progress);
+    await vi.runAllTimersAsync();
+    vi.useRealTimers();
+    expect((await sending).status).toBe("succeeded");
+    expect(prepare).toHaveBeenCalledTimes(2);
+    expect(send).toHaveBeenCalledOnce();
+  });
+
   it("asks for no signature when the relay is down", async () => {
     vi.mocked(assertRelayReachable).mockRejectedValueOnce(new Error("down"));
     await expect(sendCall(signed, progress)).rejects.toThrow("down");
