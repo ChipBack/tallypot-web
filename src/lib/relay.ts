@@ -5,6 +5,9 @@ import { UserError } from "./errors";
 const RELAY_DOWN =
   "Payments are not available right now because we cannot reach our payment service. Nothing was sent. Try again in a few minutes.";
 
+/** A free host stops the relay when idle and needs about a minute to wake it. */
+const WAKE_TIMEOUT_MS = 75_000;
+
 const BUSY = "The payment service is busy. Nothing was sent. Wait a minute and try again.";
 
 /** Answers that mean the relay refused the call before sending anything. */
@@ -28,7 +31,7 @@ const REFUSALS: Record<string, string> = {
 export async function assertRelayReachable(): Promise<void> {
   if (!config.relayUrl) throw new UserError(RELAY_DOWN);
   const response = await fetch(new URL("health", config.relayUrl), {
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(WAKE_TIMEOUT_MS),
   }).catch(() => undefined);
   if (!response?.ok) throw new UserError(RELAY_DOWN);
 }

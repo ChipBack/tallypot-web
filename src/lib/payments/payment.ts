@@ -21,7 +21,11 @@ const RELAY_TIMEOUT_MS = 60_000;
  */
 const TOKEN_BALANCE_ERROR = 10;
 
-export type PaymentStage = "confirming" | "sending" | "checking";
+export type PaymentStage =
+  | "connecting"
+  | "confirming"
+  | "sending"
+  | "checking";
 
 export type PaymentCheck =
   | { status: "ready" }
@@ -43,6 +47,7 @@ export async function pay(
   onStage: (stage: PaymentStage) => void,
   signal: AbortSignal,
 ): Promise<PaymentOutcome> {
+  onStage("connecting");
   const { check, transaction } = await preparePayment(member, collectionId);
   if (check.status === "paid") return { status: "paid" };
   if (check.status === "refused") throw new UserError(check.reason);

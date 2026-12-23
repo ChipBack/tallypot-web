@@ -62,8 +62,8 @@ export function SignInPanel() {
       </div>
       {pending && (
         <Notice tone="info">
-          Follow the prompt from your device. This can take a few seconds after
-          you confirm.
+          Follow the prompt from your device when it appears. This can take up
+          to a minute.
         </Notice>
       )}
       {error && <Notice tone="error">{error}</Notice>}

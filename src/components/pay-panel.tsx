@@ -17,6 +17,8 @@ import { useAction } from "./use-action";
 import { useLoad } from "./use-load";
 
 const STAGE_TEXT: Record<PaymentStage, string> = {
+  connecting:
+    "Connecting to the payment service. This can take up to a minute.",
   confirming: "Confirm the payment with your fingerprint, face or screen lock.",
   sending: "Sending your payment…",
   checking:
