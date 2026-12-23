@@ -1,9 +1,5 @@
-export default function Home() {
-  return (
-    <main className="mx-auto max-w-2xl space-y-4 px-6 py-24">
-      <h1 className="text-4xl font-semibold">ChipBack</h1>
-      <p className="text-lg">Group collections on Stellar.</p>
-      <p className="text-sm text-gray-600">In development, testnet only</p>
-    </main>
-  );
+import { Home } from "@/components/home";
+
+export default function HomePage() {
+  return <Home />;
 }
