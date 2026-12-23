@@ -49,9 +49,9 @@ group's collections or a collection's payouts, so the app reads the newest 1,000
 the whole contract and keeps the ones that belong. Older ones would be missing from
 the list, but never the approved payout, because the collection holds its number.
 
-Only **My groups** needs the backend, at `NEXT_PUBLIC_BACKEND_URL`, to know which
-groups a wallet is in. Without it the page says that the list is incomplete, and shows
-the groups that were created or opened in this browser.
+**My groups** also looks through the newest 1,000 groups. If the contract ever has more,
+it asks the backend at `NEXT_PUBLIC_BACKEND_URL` for older ones. If that does not work,
+the page says that the list is incomplete.
 
 A wallet may only open in the browser that created it. To open it elsewhere, Smart
 Account Kit needs a public index of wallets, and the testnet index currently
@@ -104,11 +104,11 @@ Set `SCREENSHOTS=some-folder` to save every screen at phone and desktop size.
 
 ### Check the group screens
 
-This works the same way, with three officers, a member and a new officer. In about 3
-minutes they create a group, add 22 members, open a collection and replace an officer,
-all through the app. Then it checks with the contract that the old officer has lost
-their rights. The CLI identity only reads. Leave `NEXT_PUBLIC_BACKEND_URL` blank,
-because it also checks what **My groups** shows without the backend.
+This works the same way, with three officers, a member and a new officer. In about 5
+minutes they create a group, add 23 members, open a collection and replace an officer.
+It checks with the contract that the old officer has lost their rights. Then the new
+officer approves a payout and the member chips back. All of it goes through the app, and
+the CLI identity only reads.
 
 ```sh
 OFFICER=my-identity pnpm test:groups

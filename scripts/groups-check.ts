@@ -1,14 +1,18 @@
 // Runs a group through the web app on testnet: create it, add members, open a
-// collection and replace an officer. See "Check the group screens" in the
-// README. CI does not run it, because it needs a relay and testnet.
+// collection, replace an officer, then approve a payout and chip back. See
+// "Check the group screens" in the README. CI does not run it, because it needs a
+// relay and testnet.
 import assert from "node:assert/strict";
-import { Keypair } from "@stellar/stellar-sdk";
+import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import { chromium } from "playwright-core";
 import { Person } from "./browser/person.ts";
 import { callContract, refusalCode } from "./browser/testnet.ts";
 
 /** What the contract answers to someone who is not an officer. */
 const NOT_OFFICER = 5;
+const SHARE = 50_000_000n;
+/** A real address, but nobody has a wallet there. */
+const EMPTY_ADDRESS = StrKey.encodeContract(Keypair.random().rawPublicKey());
 
 interface Group {
   name: string;
@@ -31,21 +35,24 @@ try {
 
   console.log("\nAna creates a group");
   await ana.open("/groups");
-  await ana.sees("We could not load the full list");
-  await ana.screenshot("01-my-groups-backend-down");
+  await ana.sees("No groups yet");
+  await ana.screenshot("01-no-groups");
   await ana.page.getByRole("link", { name: "Create a group" }).click();
   await ana.page.getByLabel("Group name").fill("é".repeat(33));
   await ana.page.getByLabel("Officer 2").fill(ana.address);
   await ana.page.getByLabel("Officer 3").fill("GABC");
+  await ana.page.getByLabel("Officer 4").fill(EMPTY_ADDRESS);
   await ana.click("Continue");
   await ana.sees("That is too long");
   await ana.sees("That is your own address");
   await ana.sees("That is not a full Stellar address");
+  await ana.sees("There is no wallet at that address yet");
   await ana.screenshot("02-create-problems");
   const name = "Riverside street party";
   await ana.page.getByLabel("Group name").fill(name);
   await ana.page.getByLabel("Officer 2").fill(ben.address);
   await ana.page.getByLabel("Officer 3").fill(max.address);
+  await ana.page.getByLabel("Officer 4").fill("");
   await ana.screenshot("03-create");
   await ana.click("Continue");
   await ana.page.getByRole("dialog").waitFor();
@@ -85,20 +92,19 @@ try {
   await ana.confirm("Add 20 members", "You added 20 members");
   await ana.closeDialog();
   await ana.click("Add members");
-  await addresses.fill(
-    `${mia.address} ${ana.address} ${ben.address}, ${ben.address}`,
-  );
+  await addresses.fill(`${mia.address} ${ana.address}, ${ana.address}`);
+  await ana.click("Add all the officers");
   await ana.click("Check addresses");
   await ana.sees("Already a member");
   await ana.screenshot("09-members-checked");
-  await ana.click("Continue with 2");
+  await ana.click("Continue with 3");
   await ana.screenshot("10-members-confirm");
-  await ana.confirm("Add 2 members", "You added 2 members");
+  await ana.confirm("Add 3 members", "You added 3 members");
   await ana.closeDialog();
-  assert.equal(readGroup().member_count, 22);
-  await ana.sees("22 in total");
+  assert.equal(readGroup().member_count, 23);
+  await ana.sees("23 in total");
   await ana.click(/^Next$/);
-  await ana.sees("21 to 22 of 22");
+  await ana.sees("21 to 23 of 23");
   await ana.screenshot("11-members-second-page");
 
   console.log("\nBen opens a collection");
@@ -109,26 +115,26 @@ try {
   await ben.page.getByLabel("What the money is for").fill("Tents and lights");
   await ben.page.getByLabel("Each member pays").fill("5");
   await ben.page.getByLabel("Target").fill("120");
-  await ben.sees("With 22 members, this can raise 110 XLM at most");
+  await ben.sees("With 23 members, this can raise 115 XLM at most");
   await ben.screenshot("12-collection-warning");
-  await ben.page.getByLabel("Target").fill("100");
+  await ben.page.getByLabel("Target").fill("10");
+  await ben.page.getByLabel("60 seconds").check();
   await ben.click("Continue");
   await ben.page.getByRole("dialog").waitFor();
   await ben.screenshot("13-collection-confirm");
   await ben.confirm("Open the collection", "The collection is open");
-  await ben.closeDialog();
-  await ben.page.getByRole("link", { name: /Tents and lights/ }).waitFor();
-  await ben.screenshot("14-group-with-collection");
-  await ben.page.getByRole("link", { name: /Tents and lights/ }).click();
+  await ben.screenshot("14-collection-opened");
+  await ben.page.getByRole("link", { name: /Go to collection/ }).click();
   await ben.page.waitForURL(/\/collections\/\d+$/);
+  const collectionId = Number(ben.page.url().split("/").at(-1));
   await ben.page.getByRole("heading", { name: "Tents and lights" }).waitFor();
   const { collection } = callContract<{
     collection: Record<string, string | number>;
-  }>("get_collection", { collection_id: Number(ben.page.url().split("/").at(-1)) });
+  }>("get_collection", { collection_id: collectionId });
   assert.equal(collection.group_id, groupId);
-  assert.equal(String(collection.amount), "50000000");
-  assert.equal(String(collection.target), "1000000000");
-  assert.equal(String(collection.notice), String(3 * 86_400));
+  assert.equal(BigInt(collection.amount!), SHARE);
+  assert.equal(BigInt(collection.target!), 2n * SHARE);
+  assert.equal(Number(collection.notice), 60);
 
   console.log("\nAna and Ben replace Max with Zoe");
   await ana.open(`/groups/${groupId}`);
@@ -183,18 +189,52 @@ try {
     undefined,
   );
   await max.open(`/groups/${groupId}`);
-  await max.sees("You are not in this group");
+  // He is still a member, so he sees the invite but no officer buttons.
+  await max.sees("Invite people");
   await seesNoOfficerButtons(max);
   await max.screenshot("20-removed-officer");
-  await zoe.open(`/groups/${groupId}`);
-  await zoe.page.getByRole("button", { name: "Add members" }).waitFor();
 
-  await ana.open("/groups");
-  await ana.page.getByRole("link", { name }).waitFor();
-  await ana.screenshot("21-my-groups");
+  console.log("\nZoe finds the group she never opened, and approves a payout");
+  await Promise.all([ana, mia].map((member) => member.getTestMoney()));
+  for (const member of [ana, mia]) {
+    await member.openCollection(collectionId);
+    await member.expectChange(-SHARE, async () => {
+      await member.click("Pay 5 XLM");
+      await member.confirm("Pay 5 XLM", "You have paid");
+    });
+    await member.closeDialog();
+  }
+  await ana.click("Ask for a payout");
+  await ana.page.getByLabel("Who gets the money").fill(ben.address);
+  await ana.click(/^Use all/);
+  await ana.page.getByLabel("What it is for").fill("Tent hire");
+  await ana.click("Continue");
+  await ana.confirm("Ask for this payout", "Your request is in");
+  await ana.closeDialog();
+
+  await zoe.open("/groups");
+  await zoe.sees("You are an officer");
+  await zoe.screenshot("21-my-groups");
+  await zoe.page.getByRole("link", { name }).click();
+  await zoe.page.getByRole("button", { name: "Add members" }).waitFor();
+  await zoe.screenshot("22-new-officer");
+  await zoe.page.getByRole("link", { name: /Tents and lights/ }).click();
+  await zoe.click("Review and approve");
+  await zoe.confirm(/^Approve/, "Approved.");
+  await zoe.closeDialog();
+  await mia.openCollection(collectionId);
+  await mia.expectChange(SHARE, async () => {
+    await mia.click("Chip back 5 XLM");
+    await mia.confirm("Chip back 5 XLM", "is back in your wallet");
+  });
+  await mia.closeDialog();
+  await mia.sees("This payout will fail");
+  await mia.screenshot("23-chipped-back");
+
   await max.open("/groups");
-  await max.sees("Opened in this browser");
-  await max.screenshot("22-my-groups-removed-officer");
+  await max.sees("You are a member");
+  assert.equal(await max.page.getByText("You are an officer").count(), 0);
+  await max.screenshot("24-my-groups-removed-officer");
 } finally {
   await browser.close();
 }
