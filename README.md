@@ -1,14 +1,14 @@
-# tallypot-web
+# ChipBack web
 
-The web app for [Tallypot](https://github.com/tallypot): all-or-nothing group
-collections on Stellar.
+The web app for [ChipBack](https://github.com/ChipBack). Group collections on
+Stellar.
 
 > In development. Testnet only, with test money.
 
 Screens and plan:
-[ARCHITECTURE.md](https://github.com/tallypot/tallypot-docs/blob/main/ARCHITECTURE.md).
+[ARCHITECTURE.md](https://github.com/ChipBack/tallypot-docs/blob/main/ARCHITECTURE.md).
 Contract:
-[tallypot-contracts](https://github.com/tallypot/tallypot-contracts).
+[tallypot-contracts](https://github.com/ChipBack/tallypot-contracts).
 
 ## Run it locally
 
@@ -20,8 +20,8 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open http://localhost:3000. The contract ID and URLs in `.env.local` can stay
-blank for now.
+Open http://localhost:3000. The relay and backend URLs in `.env.local` can
+stay blank for now.
 
 ## Check your work
 

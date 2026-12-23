@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Tallypot",
-  description: "All-or-nothing group collections on Stellar.",
+  title: "ChipBack",
+  description: "Group collections on Stellar.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
