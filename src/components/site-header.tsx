@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SiteMenu } from "./site-menu";
 import { useWallet } from "./wallet-provider";
 
 export function SiteHeader() {
@@ -18,15 +19,7 @@ export function SiteHeader() {
         >
           ChipBack
         </Link>
-        {wallet.status === "signed-in" && (
-          <Link
-            href="/"
-            className="flex min-h-11 items-center gap-2 text-sm text-muted hover:text-text"
-          >
-            My wallet
-            <span className="tabular-nums">…{wallet.address.slice(-4)}</span>
-          </Link>
-        )}
+        {wallet.status === "signed-in" && <SiteMenu />}
         {wallet.status === "signed-out" && (
           <span className="text-sm text-muted">Signed out</span>
         )}

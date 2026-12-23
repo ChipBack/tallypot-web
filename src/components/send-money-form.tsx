@@ -44,20 +44,17 @@ export function SendMoneyForm({
   }
 
   // Sending everything must not take the result off the screen.
-  if (balance === 0n && !action) return null;
+  if (balance === 0n && !action) {
+    return <Notice tone="info">There is no money in your wallet to send.</Notice>;
+  }
 
   return (
-    <Card aria-labelledby="send-money">
+    <Card>
       <form ref={form} onSubmit={review} noValidate className="space-y-5">
-        <div>
-          <h2 id="send-money" className="text-lg font-semibold">
-            Send money
-          </h2>
-          <p className="text-pretty text-muted">
-            Move test XLM to another wallet. We cover the network fee, so you
-            can send everything you have.
-          </p>
-        </div>
+        <p className="text-pretty text-muted">
+          Move test XLM to another wallet. We cover the network fee, so you can
+          send everything you have.
+        </p>
         <TransferFields
           addressLabel="Send to"
           available={balance}
