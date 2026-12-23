@@ -1,1 +1,40 @@
 @import "tailwindcss";
+
+/* The look of the app lives here. Screens use these names, never raw colours. */
+@theme {
+  --color-background: #fbf7ef;
+  --color-surface: #ffffff;
+  --color-text: #211c15;
+  --color-muted: #62594c;
+  --color-border: #e6dece;
+  /* Edges of fields and outlined buttons, which need more contrast. */
+  --color-control: #8b8071;
+
+  --color-primary: #0a6b3b;
+  --color-primary-hover: #075730;
+  --color-primary-soft: #e2f2e7;
+  --color-on-primary: #ffffff;
+  --color-danger: #a8261c;
+  --color-danger-soft: #fbe9e5;
+  --color-warning: #7a4b00;
+  --color-warning-soft: #fdf0d2;
+
+  --radius-control: 0.875rem;
+  --radius-card: 1.5rem;
+
+  --font-sans: var(--font-app), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-background text-text antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-primary;
+  }
+}

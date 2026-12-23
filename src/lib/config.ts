@@ -10,4 +10,10 @@ export const config = {
   contractId: process.env.NEXT_PUBLIC_CONTRACT_ID ?? "",
   relayUrl: process.env.NEXT_PUBLIC_RELAY_URL ?? "",
   backendUrl: process.env.NEXT_PUBLIC_BACKEND_URL ?? "",
+  // Smart Account Kit's testnet deployment, from its demo/.env.example. The
+  // relay only pays to create wallets that use this same code.
+  accountWasmHash:
+    "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
+  passkeyVerifierId: "CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F",
+  explorerUrl: "https://stellar.expert/explorer/testnet",
 } as const;
