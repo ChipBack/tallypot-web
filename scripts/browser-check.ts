@@ -192,7 +192,7 @@ try {
     await ben!.screenshot("22-approve-confirm");
     await ben!.confirm(/^Approve/, "Approved.");
     await ben!.closeDialog();
-    await ben!.sees("A payout is waiting");
+    await ben!.sees("This payout can leave in");
     await ben!.screenshot("23-waiting-officer");
   }
 } finally {
