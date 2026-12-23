@@ -1,5 +1,5 @@
 import type { StoredCredential } from "smart-account-kit";
-import { xdr } from "@stellar/stellar-sdk";
+import { contractExists } from "../contract-storage";
 import { UserError } from "../errors";
 import { assertRelayReachable } from "../relay";
 import { rpcServer, xlmContractId } from "../stellar";
@@ -116,17 +116,4 @@ async function finishWallet(credential: StoredCredential): Promise<string> {
   const wallet = await kit.connectWallet({ credentialId });
   if (!wallet) throw new UserError(NOT_READY);
   return wallet.contractId;
-}
-
-async function contractExists(contractId: string): Promise<boolean> {
-  try {
-    await rpcServer.getContractData(
-      contractId,
-      xdr.ScVal.scvLedgerKeyContractInstance(),
-    );
-    return true;
-  } catch (error) {
-    if ((error as { code?: unknown }).code === 404) return false;
-    throw error;
-  }
 }
