@@ -25,3 +25,16 @@ export function parseXlm(text: string): bigint | undefined {
   const [, whole = "", fraction = ""] = match;
   return BigInt(whole + fraction.padEnd(DECIMALS, "0"));
 }
+
+/** Checks an amount someone typed against the most that they can use. */
+export function readAmount(
+  text: string,
+  available: bigint,
+): { amount: bigint } | { problem: string } {
+  const amount = parseXlm(text);
+  if (!amount) return { problem: "Enter an amount, such as 12.50." };
+  if (amount > available) {
+    return { problem: `Only ${formatXlm(available)} XLM is available.` };
+  }
+  return { amount };
+}

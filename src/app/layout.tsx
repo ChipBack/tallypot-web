@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <WalletProvider>
           <SiteHeader />
-          <main className="mx-auto w-full max-w-lg px-4 py-8 sm:py-12">
+          <main className="mx-auto w-full max-w-lg px-4 py-8 sm:py-12 lg:has-data-wide:max-w-5xl">
             {children}
           </main>
         </WalletProvider>

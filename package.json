@@ -14,7 +14,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:payment": "node --env-file=.env.local scripts/payment-check.ts",
+    "test:browser": "node --env-file=.env.local scripts/browser-check.ts",
     "generate:contract": "node --env-file=.env.local scripts/generate-contract.ts"
   },
   "dependencies": {

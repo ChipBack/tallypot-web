@@ -40,6 +40,21 @@ const MESSAGES: Record<string, string> = {
   AlreadyLeft: "You have already taken your share back from this collection.",
 };
 
+/**
+ * Errors from the XLM token contract. It reuses the numbers above for its own
+ * meanings, so only calls that move money may look here.
+ */
+const TOKEN_MESSAGES: Record<number, string> = {
+  10: "You do not have enough test money for this. Get some from your wallet page.",
+  14: "That address is new to Stellar. The first amount sent to it must be at least 1 XLM.",
+};
+
+export function tokenErrorMessage(code: number): string {
+  return (
+    TOKEN_MESSAGES[code] ?? "That address cannot receive this money right now."
+  );
+}
+
 /** The contract's name for an error code, such as "AlreadyPaid". */
 export function contractErrorName(code: number): string | undefined {
   return (ContractErrors as Record<number, { message: string }>)[code]?.message;

@@ -1,39 +1,43 @@
 "use client";
 
-import { useCallback } from "react";
-import { type CollectionDetails, getCollection } from "@/lib/collections";
-import { PayPanel } from "./pay-panel";
+import { useCallback, useState } from "react";
+import {
+  type CollectionPageData,
+  loadCollectionPage,
+} from "@/lib/collections";
+import { findLivePayout } from "@/lib/payouts/rules";
+import { type Action, ActionDialog } from "./action-dialog";
+import { CollectionHeading, CollectionSummary } from "./collection-summary";
+import { MembersPanel } from "./members-panel";
+import { OfficersPanel } from "./officers-panel";
+import { PayoutsPanel } from "./payouts/payouts-panel";
+import { RecentPayout } from "./payouts/recent-payout";
+import { WaitingPayout } from "./payouts/waiting-payout";
 import { SignInPanel } from "./sign-in-panel";
-import { Amount } from "./ui/amount";
 import { Button } from "./ui/button";
-import { Card } from "./ui/card";
 import { Notice } from "./ui/notice";
 import { useLoad } from "./use-load";
+import { useRefresh } from "./use-refresh";
 import { useWallet } from "./wallet-provider";
+import { YourPayment } from "./your-payment";
 
-const STATUS = {
-  Open: { label: "Collecting", icon: "○", style: "bg-background text-text" },
-  Funded: {
-    label: "Target reached",
-    icon: "✓",
-    style: "bg-primary-soft text-primary-hover",
-  },
-  Failed: {
-    label: "Closed, target missed",
-    icon: "✕",
-    style: "bg-danger-soft text-danger",
-  },
-} as const;
+const WAITING_REFRESH_MS = 4_000;
+const REFRESH_MS = 15_000;
 
 export function CollectionView({ id }: { id: number }) {
   const { wallet } = useWallet();
-  const {
-    data: collection,
-    error,
-    reload,
-  } = useLoad(useCallback(() => getCollection(id), [id]));
+  const viewer = wallet.status === "signed-in" ? wallet.address : undefined;
+  const [membersPage, setMembersPage] = useState(0);
+  const { data, error, reload } = useLoad(
+    useCallback(
+      () => loadCollectionPage(id, viewer, membersPage),
+      [id, viewer, membersPage],
+    ),
+  );
+  const livePayout = data && findLivePayout(data.payouts, data.ledgerTime);
+  useRefresh(reload, livePayout ? WAITING_REFRESH_MS : REFRESH_MS);
 
-  if (!collection) {
+  if (!data) {
     return error ? (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold tracking-tight">Collection {id}</h1>
@@ -46,96 +50,86 @@ export function CollectionView({ id }: { id: number }) {
       <Notice tone="info">Loading collection {id}…</Notice>
     );
   }
-
+  // After signing in or out, the last data is still about someone else.
+  const isCurrent = data.viewer?.address === viewer;
   return (
-    <div className="space-y-6">
-      <CollectionSummary collection={collection} />
-      {error && <Notice tone="error">{error}</Notice>}
-      {wallet.status === "signed-in" ? (
-        <PayPanel
-          key={wallet.address}
-          address={wallet.address}
-          collectionId={id}
-          amount={collection.amount}
-          onPaid={reload}
-        />
-      ) : (
-        <SignInPanel />
-      )}
-    </div>
+    <CollectionPage
+      data={isCurrent ? data : { ...data, viewer: undefined }}
+      signedIn={viewer !== undefined}
+      stale={error !== undefined}
+      reload={reload}
+      onMembersPage={setMembersPage}
+    />
   );
 }
 
-function CollectionSummary({ collection }: { collection: CollectionDetails }) {
-  const { title, groupName, amount, total, target, deadline } = collection;
-  const status = STATUS[collection.status];
-  const percent = Number((total * 100n) / target);
+function CollectionPage({
+  data,
+  signedIn,
+  stale,
+  reload,
+  onMembersPage,
+}: {
+  data: CollectionPageData;
+  signedIn: boolean;
+  stale: boolean;
+  reload: () => Promise<void>;
+  onMembersPage: (page: number) => void;
+}) {
+  const [action, setAction] = useState<Action>();
+  const livePayout = findLivePayout(data.payouts, data.ledgerTime);
 
   return (
-    <Card aria-labelledby="title" className="space-y-6">
-      <div className="space-y-3">
-        <p
-          className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${status.style}`}
-        >
-          <span aria-hidden="true">{status.icon}</span>
-          {status.label}
-        </p>
-        <h1
-          id="title"
-          className="text-3xl font-bold tracking-tight text-balance wrap-anywhere"
-        >
-          {title}
-        </h1>
-        <p className="text-muted wrap-anywhere">{groupName}</p>
-      </div>
-
-      <div className="space-y-2">
-        <p className="text-4xl font-bold tracking-tight">
-          <Amount stroops={total} />
-        </p>
-        <div
-          role="progressbar"
-          aria-label="Raised so far"
-          aria-valuenow={Math.min(percent, 100)}
-          aria-valuetext={`${percent}% of the target`}
-          className="h-3 overflow-hidden rounded-full bg-border"
-        >
-          <div
-            className="h-full rounded-full bg-primary"
-            style={{ width: `${Math.min(percent, 100)}%` }}
+    <div data-wide className="space-y-6">
+      <CollectionHeading data={data} />
+      {stale && (
+        <Notice tone="warning">
+          We cannot reach the network right now, so this page may be out of
+          date. We keep trying.
+        </Notice>
+      )}
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <div className="space-y-6">
+          {livePayout ? (
+            <WaitingPayout
+              data={data}
+              payout={livePayout}
+              onAction={setAction}
+            />
+          ) : (
+            <RecentPayout data={data} />
+          )}
+          <CollectionSummary data={data} />
+          <PayoutsPanel data={data} onAction={setAction} />
+        </div>
+        <div className="space-y-6">
+          {/* Nobody can spend the money after a missed target. */}
+          {data.collection.status !== "Failed" && <OfficersPanel data={data} />}
+          {!signedIn && <SignInPanel />}
+          {signedIn && !data.viewer && (
+            <Notice tone="info">Looking up your payment…</Notice>
+          )}
+          {data.viewer && (
+            <YourPayment
+              data={data}
+              viewer={data.viewer}
+              onAction={setAction}
+            />
+          )}
+          <MembersPanel
+            data={data}
+            onAction={setAction}
+            onPage={onMembersPage}
           />
         </div>
-        <p className="text-muted">
-          raised of <Amount stroops={target} /> target
-        </p>
       </div>
-
-      <dl className="grid grid-cols-2 gap-4 border-t border-border pt-5">
-        <div>
-          <dt className="text-sm text-muted">Each member pays</dt>
-          <dd className="text-lg font-semibold">
-            <Amount stroops={amount} />
-          </dd>
-        </div>
-        <div>
-          <dt className="text-sm text-muted">Deadline</dt>
-          <dd className="text-lg font-semibold">
-            {formatDate(deadline, { dateStyle: "medium" })}{" "}
-            <span className="block text-sm font-normal text-muted">
-              {formatDate(deadline, { timeStyle: "short" })}
-            </span>
-          </dd>
-        </div>
-      </dl>
-    </Card>
-  );
-}
-
-function formatDate(
-  seconds: bigint,
-  options: Intl.DateTimeFormatOptions,
-): string {
-  return new Intl.DateTimeFormat(undefined, options).format(
-    new Date(Number(seconds) * 1000),
+      {action && (
+        <ActionDialog
+          action={action}
+          onSettled={reload}
+          onClose={() => setAction(undefined)}
+        />
+      )}
+    </div>
   );
 }
