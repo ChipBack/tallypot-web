@@ -11,7 +11,7 @@ export function SiteHeader() {
       <p className="bg-warning-soft px-4 py-2 text-center text-sm font-medium text-warning">
         Testnet, test money only
       </p>
-      <div className="mx-auto flex w-full max-w-lg items-center justify-between px-4 py-2">
+      <div className="mx-auto flex w-full max-w-lg items-center justify-between px-4 py-2 lg:in-[body:has([data-wide])]:max-w-5xl">
         <Link
           href="/"
           className="flex min-h-11 items-center text-xl font-bold tracking-tight"
