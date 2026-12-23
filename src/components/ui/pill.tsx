@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 const TONES = {
-  neutral: "bg-background text-text",
+  neutral: "bg-border/60 text-text",
   good: "bg-primary-soft text-primary-hover",
   waiting: "bg-warning-soft text-warning",
   bad: "bg-danger-soft text-danger",

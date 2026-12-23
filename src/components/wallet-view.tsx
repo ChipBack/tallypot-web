@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { getBalance } from "@/lib/stellar";
 import { addTestMoney } from "@/lib/wallet/wallet";
 import { OpenCollectionForm } from "./open-collection-form";
+import { SendMoneyForm } from "./send-money-form";
 import { Amount } from "./ui/amount";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
@@ -56,6 +57,14 @@ export function WalletView({ address }: { address: string }) {
       </Card>
 
       <OpenCollectionForm />
+
+      {balance.data !== undefined && (
+        <SendMoneyForm
+          address={address}
+          balance={balance.data}
+          onSent={balance.reload}
+        />
+      )}
 
       <Card aria-labelledby="address" className="space-y-3">
         <h2 id="address" className="text-lg font-semibold">

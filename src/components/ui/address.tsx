@@ -15,11 +15,18 @@ export function Address({
   short?: boolean;
 }) {
   return (
-    <span className={short ? "whitespace-nowrap" : "break-all"}>
-      <span className="tabular-nums">
+    <span>
+      <span
+        className={`tabular-nums ${short ? "whitespace-nowrap" : "break-all"}`}
+      >
         {short ? shortAddress(address) : address}
       </span>
-      {address === viewer && <strong className="font-semibold"> (you)</strong>}
+      {address === viewer && (
+        <>
+          {" "}
+          <strong className="font-semibold whitespace-nowrap">(you)</strong>
+        </>
+      )}
     </span>
   );
 }
