@@ -4,6 +4,8 @@ type TextFieldProps = ComponentProps<"input"> & {
   label: string;
   hint?: ReactNode;
   error?: string;
+  /** Makes the field this many lines high, for longer text. */
+  rows?: number;
 };
 
 export function TextField({
@@ -14,6 +16,8 @@ export function TextField({
   ...props
 }: TextFieldProps) {
   const id = useId();
+  // Both take every prop we use here.
+  const Field = (props.rows ? "textarea" : "input") as "input";
   const described = [hint && `${id}-hint`, error && `${id}-error`]
     .filter(Boolean)
     .join(" ");
@@ -23,12 +27,12 @@ export function TextField({
       <label htmlFor={id} className="block font-semibold">
         {label}
       </label>
-      <input
+      <Field
         id={id}
         autoComplete="off"
         aria-invalid={error !== undefined}
         aria-describedby={described || undefined}
-        className={`min-h-12 w-full min-w-0 rounded-control border bg-surface px-4 text-lg ${error ? "border-danger" : "border-control"} ${className}`}
+        className={`min-h-12 w-full min-w-0 rounded-control border bg-surface px-4 py-2 text-lg ${error ? "border-danger" : "border-control"} ${className}`}
         {...props}
       />
       {hint && (

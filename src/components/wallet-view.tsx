@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback } from "react";
 import { getBalance } from "@/lib/stellar";
 import { addTestMoney } from "@/lib/wallet/wallet";
-import { OpenCollectionForm } from "./open-collection-form";
+import { OpenByNumberForm } from "./open-by-number-form";
 import { Amount } from "./ui/amount";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
@@ -53,7 +53,7 @@ export function WalletView({ address }: { address: string }) {
         {funding.error && <Notice tone="error">{funding.error}</Notice>}
       </Card>
 
-      <OpenCollectionForm />
+      <OpenByNumberForm kind="collection" />
 
       <p className="text-pretty text-muted">
         Not in a group yet? Send{" "}

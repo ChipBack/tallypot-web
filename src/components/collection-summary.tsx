@@ -11,15 +11,25 @@ const STATUS = {
   Failed: { label: "Closed, target missed", icon: "✕", tone: "bad" },
 } as const;
 
+export function CollectionStatusPill({
+  status,
+}: {
+  status: keyof typeof STATUS;
+}) {
+  const { label, icon, tone } = STATUS[status];
+  return (
+    <Pill tone={tone} icon={icon}>
+      {label}
+    </Pill>
+  );
+}
+
 export function CollectionHeading({ data }: { data: CollectionPageData }) {
   const { collection, group } = data;
-  const { label, icon, tone } = STATUS[collection.status];
 
   return (
     <div className="space-y-3">
-      <Pill tone={tone} icon={icon}>
-        {label}
-      </Pill>
+      <CollectionStatusPill status={collection.status} />
       <h1 className="text-3xl font-bold tracking-tight text-balance wrap-anywhere sm:text-4xl">
         {collection.title}
       </h1>

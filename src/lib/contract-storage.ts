@@ -1,34 +1,72 @@
-import { Address, xdr } from "@stellar/stellar-sdk";
+import { Address, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { config } from "./config";
 import { rpcServer } from "./stellar";
 
+/** The most records one request can return. */
+const BATCH = 200;
+
+/** How far back a list goes that the contract cannot give us itself. */
+export const NEWEST_RECORDS = 1_000;
+
 /**
- * Reads records straight from a contract's storage, up to 200 in one request.
- * Returns them in the order of `keys`, with undefined for a missing one.
+ * Reads records straight from a contract's storage. Returns them in the order
+ * of `keys`, with undefined for a missing one.
  */
 export async function readStorage(
   contractId: string,
   keys: xdr.ScVal[],
 ): Promise<(xdr.ScVal | undefined)[]> {
   const contract = Address.fromString(contractId).toScAddress();
-  const { entries } = await rpcServer.getLedgerEntries(
-    ...keys.map((key) =>
-      xdr.LedgerKey.contractData(
-        new xdr.LedgerKeyContractData({
-          contract,
-          key,
-          durability: xdr.ContractDataDurability.persistent,
-        }),
-      ),
+  const ledgerKeys = keys.map((key) =>
+    xdr.LedgerKey.contractData(
+      new xdr.LedgerKeyContractData({
+        contract,
+        key,
+        durability: xdr.ContractDataDurability.persistent,
+      }),
     ),
   );
+  const requests = [];
+  for (let start = 0; start < ledgerKeys.length; start += BATCH) {
+    requests.push(
+      rpcServer.getLedgerEntries(...ledgerKeys.slice(start, start + BATCH)),
+    );
+  }
+  const answers = await Promise.all(requests);
   const values = new Map(
-    entries.flatMap(({ val }) =>
+    answers.flatMap(({ entries }) => entries).flatMap(({ val }) =>
       val.type === "contractData"
         ? [[val.contractData.key.toXdr("base64"), val.contractData.val]]
         : [],
     ),
   );
   return keys.map((key) => values.get(key.toXdr("base64")));
+}
+
+/**
+ * The IDs of the newest records of one kind, newest first. The contract numbers
+ * each kind in one sequence for everybody, and keeps the next number in
+ * `counter`.
+ */
+export async function newestIds(
+  counter: "NextCollectionId" | "NextPayoutId",
+): Promise<number[]> {
+  const [contract] = await readStorage(config.contractId, [
+    xdr.ScVal.scvLedgerKeyContractInstance(),
+  ]);
+  if (contract?.type !== "scvContractInstance") {
+    throw new Error("The contract is missing");
+  }
+  const key = storageKey(counter).toXdr("base64");
+  const entry = contract.instance.storage?.find(
+    (candidate) => candidate.key.toXdr("base64") === key,
+  );
+  // The contract writes the number with the first record.
+  const next = entry ? (scValToNative(entry.val) as number) : 0;
+  return Array.from(
+    { length: Math.min(next, NEWEST_RECORDS) },
+    (_, index) => next - 1 - index,
+  );
 }
 
 export async function contractExists(contractId: string): Promise<boolean> {
