@@ -1,9 +1,16 @@
+import type { ReactNode } from "react";
 import type { CollectionPageData } from "@/lib/collections";
 import { Address } from "./ui/address";
 import { Card } from "./ui/card";
 
 /** Members should see who can spend the money before they pay. */
-export function OfficersPanel({ data }: { data: CollectionPageData }) {
+export function OfficersPanel({
+  data,
+  children,
+}: {
+  data: Pick<CollectionPageData, "group" | "viewer">;
+  children?: ReactNode;
+}) {
   return (
     <Card aria-labelledby="officers" className="space-y-4">
       <h2 id="officers" className="text-xl font-bold tracking-tight">
@@ -31,6 +38,7 @@ export function OfficersPanel({ data }: { data: CollectionPageData }) {
         We cannot tell if one person controls several of these wallets. Check
         that you know each officer before you pay.
       </p>
+      {children}
     </Card>
   );
 }

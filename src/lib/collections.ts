@@ -46,8 +46,8 @@ export interface CollectionPageData {
   ledgerTime: number;
 }
 
-/** Reads a collection number from a link or a form. */
-export function parseCollectionId(text: string): number | undefined {
+/** Reads a group or collection number from a link or a form. */
+export function parseId(text: string): number | undefined {
   if (!/^\d{1,10}$/.test(text.trim())) return undefined;
   const id = Number(text);
   return id <= MAX_ID ? id : undefined;
@@ -94,12 +94,12 @@ async function getCollection(id: number): Promise<CollectionDetails> {
   return { ...collection, id, status: status.tag };
 }
 
-async function getGroup(id: number): Promise<Group> {
+export async function getGroup(id: number): Promise<Group> {
   const group = readResult(await chipback.get_group({ group_id: id }));
   // The contract accepts any token, so an amount could be in something else.
   if (group.token !== xlmContractId) {
     throw new UserError(
-      "This collection does not use XLM, so ChipBack cannot show it safely.",
+      "This group does not use XLM, so ChipBack cannot show it safely.",
     );
   }
   return group;
@@ -136,7 +136,7 @@ interface ReadCall<T> {
   result: { unwrap(): T };
 }
 
-function readResult<T>({ simulation, result }: ReadCall<T>): T {
+export function readResult<T>({ simulation, result }: ReadCall<T>): T {
   if (simulation && rpc.Api.isSimulationError(simulation)) {
     const code = contractErrorCode(simulation.error);
     if (code !== undefined) throw new UserError(contractErrorMessage(code));

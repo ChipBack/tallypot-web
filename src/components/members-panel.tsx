@@ -1,10 +1,8 @@
-import {
-  type CollectionPageData,
-  MEMBERS_PER_PAGE,
-} from "@/lib/collections";
+import type { CollectionPageData } from "@/lib/collections";
 import type { MemberPayment } from "@/lib/contract/types";
 import { formatXlm } from "@/lib/money";
 import type { Action } from "./action-dialog";
+import { MembersPager } from "./members-pager";
 import { refundAction } from "./payment-actions";
 import { Address } from "./ui/address";
 import { Button } from "./ui/button";
@@ -22,8 +20,6 @@ export function MembersPanel({
 }) {
   const { collection, group, members, membersPage, viewer } = data;
   const paid = Number(collection.total / collection.amount);
-  const first = membersPage * MEMBERS_PER_PAGE;
-  const last = first + members.length;
 
   return (
     <Card aria-labelledby="members" className="space-y-4">
@@ -69,30 +65,11 @@ export function MembersPanel({
           );
         })}
       </ul>
-      {group.member_count > MEMBERS_PER_PAGE && (
-        <nav
-          aria-label="Members pages"
-          className="flex items-center justify-between gap-3"
-        >
-          <Button
-            variant="secondary"
-            disabled={membersPage === 0}
-            onClick={() => onPage(membersPage - 1)}
-          >
-            Previous
-          </Button>
-          <p role="status" className="text-center text-sm text-muted">
-            {first + 1} to {last} of {group.member_count}
-          </p>
-          <Button
-            variant="secondary"
-            disabled={last >= group.member_count}
-            onClick={() => onPage(membersPage + 1)}
-          >
-            Next
-          </Button>
-        </nav>
-      )}
+      <MembersPager
+        page={membersPage}
+        count={group.member_count}
+        onPage={onPage}
+      />
     </Card>
   );
 }

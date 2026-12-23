@@ -1,4 +1,5 @@
 import type { Collection, Group } from "../contract/types";
+import { textProblem } from "../text";
 import type { PayoutDetails } from "./payouts";
 
 // These copy the contract's rules so that the page only offers what would work.
@@ -132,13 +133,6 @@ export function canCancel(
   );
 }
 
-/** The contract counts bytes, so an accent or emoji takes more than one. */
-const MAX_NOTE_BYTES = 64;
-
 export function noteProblem(note: string): string | undefined {
-  if (!note) return "Say what the money is for, so members can judge it.";
-  if (new TextEncoder().encode(note).length > MAX_NOTE_BYTES) {
-    return "That is too long. Use about 60 letters or fewer.";
-  }
-  return undefined;
+  return textProblem(note, "Say what the money is for, so members can judge it.");
 }

@@ -48,9 +48,13 @@ export class Person {
     await this.page.getByText(/^9,\d{3}/).first().waitFor();
   }
 
-  async openCollection(id: number): Promise<void> {
-    await this.page.goto(`${WEB_URL}/collections/${id}`);
+  async open(path: string): Promise<void> {
+    await this.page.goto(WEB_URL + path);
     await this.page.getByRole("heading", { level: 1 }).waitFor();
+  }
+
+  openCollection(id: number): Promise<void> {
+    return this.open(`/collections/${id}`);
   }
 
   async openWallet(): Promise<void> {

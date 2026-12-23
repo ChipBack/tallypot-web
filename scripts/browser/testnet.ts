@@ -9,6 +9,7 @@ import {
   rpc,
   TransactionBuilder,
 } from "@stellar/stellar-sdk";
+import { Client } from "@stellar/stellar-sdk/contract";
 
 const {
   OFFICER,
@@ -50,6 +51,33 @@ export function callContract<T>(
   );
   return (output ? JSON.parse(output) : undefined) as T;
 }
+
+/**
+ * The contract's error code if `args` were sent now, or undefined if the call
+ * would work. It only simulates, so nobody has to sign.
+ */
+export async function refusalCode(
+  name: string,
+  args: Record<string, unknown>,
+): Promise<number | undefined> {
+  const client = await Client.from({
+    contractId: contractId!,
+    rpcUrl: rpcUrl!,
+    networkPassphrase: networkPassphrase!,
+  });
+  const call = (client as unknown as Record<string, Call>)[name];
+  assert(call, `The contract has no ${name}`);
+  const { simulation } = await call(args);
+  assert(simulation);
+  if (!rpc.Api.isSimulationError(simulation)) return undefined;
+  const code = /Error\(Contract, #(\d+)\)/.exec(simulation.error)?.[1];
+  assert(code, simulation.error);
+  return Number(code);
+}
+
+type Call = (
+  args: Record<string, unknown>,
+) => Promise<{ simulation?: rpc.Api.SimulateTransactionResponse }>;
 
 export async function balanceOf(address: string): Promise<bigint> {
   if (address.startsWith("G")) {

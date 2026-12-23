@@ -23,7 +23,7 @@ pnpm dev
 Open http://localhost:3000. Signing up and paying also need the relay from
 [tallypot-backend](https://github.com/ChipBack/tallypot-backend), which pays the
 network fees. Run it on port 3001, or put its address in `NEXT_PUBLIC_RELAY_URL`
-with `/relay` at the end. `NEXT_PUBLIC_BACKEND_URL` can stay blank for now.
+with `/relay` at the end. `NEXT_PUBLIC_BACKEND_URL` can stay blank.
 
 Use `localhost`, not `127.0.0.1`: a passkey only works on the exact site it was
 made on. The same goes for the live address, so changing it later locks everyone
@@ -34,19 +34,24 @@ out of their wallet.
 - Create a wallet with a passkey, sign out, and sign in again
 - See the balance, copy the address and get test money
 - Send test XLM to another address
+- See your groups, create one with 3 to 5 officers, and copy an invite for it
+- As an officer: add up to 20 members at once, open a collection, and replace another
+  officer once a second one approves
 - Open a collection by its number: see the progress, the officers and who has paid,
   pay in, and refund anyone who paid if the target was missed
 - Ask for a payout, approve someone else's, and cancel your own
 - While an approved payout waits, take your share back with **Chip back**. After the
   wait, anyone can press **Send payment**
 
-Nobody pays a network fee. Everything on the collection page is read from the
-contract, so it works without the backend's history. The contract cannot list
-payouts, so the app reads the newest 1,000 of the whole contract and keeps the ones
-that belong to the collection. An older payout would be missing from the list, but
-never the approved one, because the collection holds its number.
+Nobody pays a network fee. Everything on the group and collection pages is read from
+the contract, so they work without the backend's history. The contract cannot list a
+group's collections or a collection's payouts, so the app reads the newest 1,000 of
+the whole contract and keeps the ones that belong. Older ones would be missing from
+the list, but never the approved payout, because the collection holds its number.
 
-Groups, members and collections are still created with the Stellar CLI.
+**My groups** also looks through the newest 1,000 groups. If the contract ever has more,
+it asks the backend at `NEXT_PUBLIC_BACKEND_URL` for older ones. If that does not work,
+the page says that the list is incomplete.
 
 A wallet may only open in the browser that created it. To open it elsewhere, Smart
 Account Kit needs a public index of wallets, and the testnet index currently
@@ -96,3 +101,15 @@ OFFICER=my-identity pnpm test:browser
 ```
 
 Set `SCREENSHOTS=some-folder` to save every screen at phone and desktop size.
+
+### Check the group screens
+
+This works the same way, with three officers, a member and a new officer. In about 5
+minutes they create a group, add 23 members, open a collection and replace an officer.
+It checks with the contract that the old officer has lost their rights. Then the new
+officer approves a payout and the member chips back. All of it goes through the app, and
+the CLI identity only reads.
+
+```sh
+OFFICER=my-identity pnpm test:groups
+```

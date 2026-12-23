@@ -25,8 +25,11 @@ export interface Action {
   review: ReactNode;
   confirm: string;
   call: ContractCall;
-  /** What to say once it has certainly happened. */
-  done: () => ActionResult | Promise<ActionResult>;
+  /**
+   * What to say once it has certainly happened. The transaction hash is missing
+   * if the relay's reply was lost.
+   */
+  done: (hash?: string) => ActionResult | Promise<ActionResult>;
 }
 
 const STAGE_TEXT: Record<CallStage, string> = {
@@ -80,7 +83,7 @@ export function ActionDialog({
     setResult(undefined);
     const outcome = await sendCall(action.call, { onStage: setStage, signal });
     const done =
-      outcome.status === "succeeded" ? await action.done() : undefined;
+      outcome.status === "succeeded" ? await action.done(outcome.hash) : undefined;
     setResult({ outcome, done });
     void onSettled(outcome);
   }
