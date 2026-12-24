@@ -7,23 +7,23 @@ import { createScene, type View } from "./scene";
 
 export type ToWorker =
   | { type: "prepare"; canvas: OffscreenCanvas; view: View }
-  /** `from` is how many milliseconds of the scene to skip. */
-  | { type: "play"; from: number };
+  | { type: "play" };
 
-/** Sent when the first picture is ready. Times are in milliseconds from "play". */
-export interface Ready {
-  wordAt: number;
-  duration: number;
-}
+export type FromWorker =
+  /** The first picture is ready. Times are in milliseconds from "play". */
+  | { type: "ready"; wordAt: number; duration: number }
+  | { type: "unavailable" };
 
 /** Slower than this, and we draw less. */
 const SLOW_FRAME_MS = 30;
 
-let play: ((from: number) => void) | undefined;
+let play: (() => void) | undefined;
 
 self.onmessage = ({ data }: MessageEvent<ToWorker>) => {
-  if (data.type === "play") play?.(data.from);
-  else void prepare(data.canvas, data.view);
+  if (data.type === "play") play?.();
+  else {
+    prepare(data.canvas, data.view).catch(() => send({ type: "unavailable" }));
+  }
 };
 
 async function prepare(canvas: OffscreenCanvas, view: View) {
@@ -33,21 +33,24 @@ async function prepare(canvas: OffscreenCanvas, view: View) {
     // Drawing 3D without a graphics chip would only slow the device down.
     failIfMajorPerformanceCaveat: true,
   });
-  if (!context) return; // The page keeps its still.
+  if (!context) return send({ type: "unavailable" });
   const scene = await createScene(canvas, context, view);
 
-  play = (from) => {
+  play = () => {
     const start = performance.now();
     let frames = 0;
     const next = () => {
       const passed = performance.now() - start;
       frames += 1;
       if (frames === 8 && passed / frames > SLOW_FRAME_MS) scene.simplify();
-      scene.draw((from + passed) / 1000);
+      scene.draw(passed / 1000);
       requestAnimationFrame(next);
     };
     next();
   };
-  const ready: Ready = { wordAt: WORD_AT * 1000, duration: DURATION * 1000 };
-  self.postMessage(ready);
+  send({ type: "ready", wordAt: WORD_AT * 1000, duration: DURATION * 1000 });
+}
+
+function send(message: FromWorker) {
+  self.postMessage(message);
 }

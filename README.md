@@ -77,17 +77,15 @@ payment, up to 36, and a share that was taken back stands outside the ring.
 
 ### The splash
 
-Opening the app at its start page plays a 3D scene, once per session. It ends within about
-3 seconds, and a tap or any key skips it. The app loads underneath meanwhile.
+Opening or reloading the app at its start page plays a 3D scene of about 3 seconds. So does
+coming back to that page after 5 minutes away. A tap or any key skips it. The app loads underneath meanwhile.
 
 - `src/components/splash/gate.ts` decides before the first paint. There is no splash for
   links to other pages, where time can matter, or for people who prefer less motion
 - three.js draws it in a worker, so slow graphics cannot hold up the app. It is a separate
   download, and only when the splash shows
-- If the scene is not ready 1.6 seconds after the splash appears, or the browser has no
-  WebGL there, `src/app/splash.css` shows a still instead. A slow first visit can get that
-
-To see it again, clear the session storage and reload the start page.
+- If the scene is not ready 4 seconds after the splash appears, `src/app/splash.css` shows a
+  still instead. A browser without WebGL there gets it right away
 
 ## History
 

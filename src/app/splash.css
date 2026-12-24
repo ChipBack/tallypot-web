@@ -10,6 +10,8 @@
   /* The scene draws its mark at this size and place too. See `scene.ts`. */
   --mark: min(46cqw, 25cqh);
   --lift: 2.25rem;
+  /* When the still appears, if there is no scene by then. Also in `play.ts`. */
+  --still-at: 4s;
   background: var(--color-background);
   touch-action: none;
   user-select: none;
@@ -17,7 +19,7 @@
 
 [data-splash] .splash {
   display: block;
-  animation: splash-leave 0.35s 2.6s ease-in forwards;
+  animation: splash-leave 0.35s calc(var(--still-at) + 1s) ease-in forwards;
 }
 [data-splash="scene"] .splash {
   animation: none;
@@ -57,7 +59,7 @@
     --alpha(var(--color-glow) / 25%) 45%,
     transparent
   );
-  animation: splash-halo 1s 1.6s ease-out both;
+  animation: splash-halo 1s var(--still-at) ease-out both;
 }
 [data-splash="scene"] .splash-halo {
   animation-delay: calc(var(--word-delay) - 0.25s);
@@ -78,10 +80,10 @@
   left: 50%;
   width: calc(var(--mark) / 0.79);
   translate: -50% -50%;
-  animation: splash-mark 0.6s 1.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation: splash-mark 0.6s var(--still-at) cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 .splash-mark path:last-child {
-  animation: splash-share 0.6s 1.45s cubic-bezier(0.5, 0, 0.2, 1) both;
+  animation: splash-share 0.6s calc(var(--still-at) - 0.15s) cubic-bezier(0.5, 0, 0.2, 1) both;
 }
 [data-splash="scene"] .splash-mark {
   display: none;
@@ -93,7 +95,7 @@
   width: 100%;
   text-align: center;
   font: 600 min(2.75rem, 11cqw) / 1.2 var(--font-wordmark);
-  animation: splash-word 0.5s 1.6s ease-out both;
+  animation: splash-word 0.5s var(--still-at) ease-out both;
 }
 [data-splash="scene"] .splash-word {
   animation-delay: var(--word-delay);
