@@ -18,22 +18,10 @@ export function HomeScreenSteps({ hasWallet }: { hasWallet: boolean }) {
           the menu and choose Alerts.
         </li>
       </ol>
-      <Notice tone="warning">
-        {hasWallet ? (
-          <>
-            <strong>Your wallet may not open there.</strong> For now, a wallet
-            may only open where you created it, and your Home Screen counts as
-            another place. If signing in does not work, do not create a new
-            wallet: your money is in this one. Keep using ChipBack here, and
-            check your collections often.
-          </>
-        ) : (
-          <>
-            Do this before you create a wallet. For now, a wallet may only open
-            where you created it. If you already have one, sign in where you
-            made it.
-          </>
-        )}
+      <Notice tone="info">
+        {hasWallet
+          ? "Sign in opens this same wallet, with the same money. Do not create a new one."
+          : "If you already have a wallet, tap Sign in there instead. It opens the same wallet."}
       </Notice>
     </div>
   );

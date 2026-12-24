@@ -51,7 +51,7 @@ export async function signIn(): Promise<string> {
     }
   }
   throw new UserError(
-    "Your passkey works, but we could not confirm which wallet it opens. For now, a wallet may only open in the browser where you created it.",
+    "Your passkey works, but we could not find its wallet right now. Try again in a few minutes. Do not create a new wallet: your money stays in the one you have. It still opens where you created it.",
   );
 }
 

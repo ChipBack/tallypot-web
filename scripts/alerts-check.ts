@@ -108,6 +108,7 @@ try {
   await mia.page.getByRole("button", { name: "Sign in" }).waitFor();
   assert.equal(await subscribed(), false);
   await mia.click("Sign in");
+  await mia.click("Menu"); // It appears once the wallet is open.
   await mia.open("/alerts");
   await mia.page.getByRole("button", { name: "Turn on alerts" }).waitFor();
 

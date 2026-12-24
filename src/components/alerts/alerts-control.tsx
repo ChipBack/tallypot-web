@@ -19,8 +19,7 @@ export function AlertsControl({ address }: { address: string | undefined }) {
         <Notice tone="warning">
           This browser cannot show alerts. Recent versions of Chrome, Edge,
           Firefox and Safari can, but not in a private window or inside another
-          app. Your wallet may only open in this browser, so if you stay here,
-          check your collections often.
+          app. If you stay here, check your collections often.
         </Notice>
       );
     case "needs-home-screen":

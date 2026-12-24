@@ -58,9 +58,10 @@ the list, but never the approved payout, because the collection holds its number
 it asks the backend at `NEXT_PUBLIC_BACKEND_URL` for older ones. If that does not work,
 the page says that the list is incomplete.
 
-A wallet may only open in the browser that created it. To open it elsewhere, Smart
-Account Kit needs a public index of wallets, and the testnet index currently
-returns incomplete records for new ones.
+A wallet opens anywhere its passkey is: another browser, another phone, or an iPhone's
+Home Screen. The wallet's address comes from the passkey, so a browser that has never seen
+it can look up how the wallet was created: on the network for the first 7 days, and in a
+public index after that. Smart Account Kit then checks the answer before it opens anything.
 
 ## History
 
@@ -146,6 +147,15 @@ the CLI identity only reads.
 
 ```sh
 OFFICER=my-identity pnpm test:groups
+```
+
+### Check signing in on another device
+
+This creates a wallet, copies its passkey to a browser that has never seen it, and signs in
+there. It then sends money from that browser. It takes about two minutes.
+
+```sh
+OFFICER=my-identity pnpm test:sign-in
 ```
 
 ### Check the alerts
