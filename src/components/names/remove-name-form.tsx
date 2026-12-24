@@ -24,7 +24,7 @@ export function RemoveNameForm({
   const address = addresses.find((other) => other === chosen);
 
   return (
-    <div className="space-y-5 border-y border-border py-5">
+    <div className="space-y-5 border-t border-border pt-5">
       <h3 className="text-lg font-semibold">Remove a name</h3>
       <p className="text-pretty">
         Use this for a name that is wrong or rude. It does not remove a member

@@ -25,8 +25,8 @@ export function InviteCard({ data }: { data: GroupPageData }) {
       {officer && !code && <GetInviteLink groupId={data.id} officer={officer} />}
       <p className="text-pretty">
         {code
-          ? "Send this message only to your group. Anyone with the link can see the names in it and type one. An officer then adds each person."
-          : "Send this message to your group. People reply with their wallet address, and an officer adds them."}
+          ? "Send this message only to your group. Anyone with the link can see the group's names and type one. An officer then adds each person."
+          : `${officer ? "Or send" : "Send"} this message to your group. People reply with their wallet address, and an officer adds them.`}
       </p>
       <p className="rounded-control bg-background p-4 text-sm whitespace-pre-line wrap-anywhere">
         {message}

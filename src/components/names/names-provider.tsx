@@ -85,7 +85,7 @@ export function NamesProvider({
       const { hash, pathname, search } = window.location;
       const invite = readInvite(hash);
       if (!invite) return;
-      // Keeps the code out of screenshots and copied addresses.
+      // Keeps the code out of addresses that people copy, and out of the Back button.
       window.history.replaceState(null, "", pathname + search);
       if (invite.code) changeCode(invite.code);
       else setCodeFailed(true);
