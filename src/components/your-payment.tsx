@@ -8,6 +8,7 @@ import type {
   Viewer,
 } from "@/lib/collections";
 import type { Action } from "./action-dialog";
+import { AlertsOffer } from "./alerts/alerts-offer";
 import { addMembersAction } from "./groups/group-actions";
 import { payAction, refundAction } from "./payment-actions";
 import { Amount } from "./ui/amount";
@@ -123,11 +124,14 @@ function PaymentRecord({ collection, viewer, onAction }: PaymentProps) {
     );
   }
   return (
-    <Notice tone="success">
-      <p className="text-lg font-semibold">
-        <span aria-hidden="true">✓ </span>You have paid {paid}
-      </p>
-    </Notice>
+    <Card aria-label="Your payment" className="space-y-5">
+      <Notice tone="success">
+        <p className="text-lg font-semibold">
+          <span aria-hidden="true">✓ </span>You have paid {paid}
+        </p>
+      </Notice>
+      <AlertsOffer address={address} />
+    </Card>
   );
 }
 
