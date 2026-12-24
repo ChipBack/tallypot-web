@@ -84,9 +84,14 @@ export function CollectionsCard({
           />
         ) : (
           <Button className="w-full" onClick={() => onForm("collection")}>
-            Open a collection
+            Start a new collection
           </Button>
         ))}
+      {viewer && !viewer.isOfficer && (
+        <p className="text-sm text-pretty text-muted">
+          Only an officer of this group can start a new collection.
+        </p>
+      )}
     </Card>
   );
 }

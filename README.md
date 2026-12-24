@@ -36,7 +36,7 @@ out of their wallet.
 - See the balance or hide it, copy the address and get test money
 - Send test XLM to another address
 - See your groups, create one with 3 to 5 officers, and copy an invite for it
-- As an officer: add up to 20 members at once, open a collection, and replace another
+- As an officer: add up to 20 members at once, start a collection, and replace another
   officer once a second one approves
 - Make an invite link, so that people type their name and an officer adds them without
   copying addresses. Their names then show beside the addresses. **My groups** also takes a
@@ -184,7 +184,7 @@ Set `SCREENSHOTS=some-folder` to save every screen at phone and desktop size.
 ### Check the group screens
 
 This works the same way, with three officers, a member and a new officer. In about 5
-minutes they create a group, add 23 members, open a collection and replace an officer.
+minutes they create a group, add 23 members, start a collection and replace an officer.
 It checks with the contract that the old officer has lost their rights. Then the new
 officer approves a payout and the member chips back. All of it goes through the app, and
 the CLI identity only reads.

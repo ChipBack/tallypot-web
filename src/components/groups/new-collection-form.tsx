@@ -79,7 +79,7 @@ export function NewCollectionForm({
       className="space-y-5 border-t border-border pt-5"
     >
       <h3 id="new-collection" className="text-lg font-semibold">
-        Open a collection
+        Start a new collection
       </h3>
       <TextField
         name="title"

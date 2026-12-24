@@ -72,7 +72,7 @@ export function openCollectionAction(
     ["Payouts wait", formatDuration(Number(notice))],
   ] as const;
   return {
-    title: `Open “${title}”?`,
+    title: `Start “${title}”?`,
     review: (
       <div className="space-y-4">
         <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-3">
@@ -93,7 +93,7 @@ export function openCollectionAction(
         <p>You cannot change or cancel a collection once it is open.</p>
       </div>
     ),
-    confirm: "Open the collection",
+    confirm: "Start the collection",
     call: openCollection(officer, groupId, collection),
     done: async (hash) => {
       const id = await findOpenedCollection(groupId, title, { since, hash });
