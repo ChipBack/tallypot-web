@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { isOver } from "@/lib/closed/rules";
 import { type CollectionPageData, loadCollectionPage } from "@/lib/collections";
 import { findLivePayout } from "@/lib/payouts/rules";
 import { type Action, ActionDialog } from "./action-dialog";
+import { StoppedPayout } from "./closed/stopped-payout";
 import { CollectionHeading, CollectionSummary } from "./collection-summary";
 import { ActivityCard } from "./history/activity-card";
 import { MembersPanel } from "./members-panel";
@@ -91,21 +93,23 @@ function CollectionPage({
       )}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
         <div className="space-y-6">
-          {livePayout ? (
+          {!livePayout ? (
+            <RecentPayout data={data} />
+          ) : data.collection.status === "Closed" ? (
+            <StoppedPayout payout={livePayout} />
+          ) : (
             <WaitingPayout
               data={data}
               payout={livePayout}
               onAction={setAction}
             />
-          ) : (
-            <RecentPayout data={data} />
           )}
           <CollectionSummary data={data} />
           <PayoutsPanel data={data} onAction={setAction} />
         </div>
         <div className="space-y-6">
-          {/* Nobody can spend the money after a missed target. */}
-          {data.collection.status !== "Failed" && <OfficersPanel data={data} />}
+          {/* Nobody can spend the money any more once it is over. */}
+          {!isOver(data.collection) && <OfficersPanel data={data} />}
           {!signedIn && <SignInPanel />}
           {signedIn && !data.viewer && (
             <Loading>Looking up your payment…</Loading>

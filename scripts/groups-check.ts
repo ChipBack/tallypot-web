@@ -228,7 +228,8 @@ try {
     await mia.confirm("Chip back 5 XLM", "is back in your wallet");
   });
   await mia.closeDialog();
-  await mia.sees("This payout will fail");
+  // It depends on whether this contract closes a collection below its target.
+  await mia.sees(/This payout will fail|can never be sent/);
   await mia.screenshot("23-chipped-back");
 
   await max.open("/groups");

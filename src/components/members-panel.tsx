@@ -1,3 +1,4 @@
+import { isOver, refundShare } from "@/lib/closed/rules";
 import type { CollectionPageData } from "@/lib/collections";
 import type { MemberPayment } from "@/lib/contract/types";
 import { formatXlm } from "@/lib/money";
@@ -29,7 +30,7 @@ export function MembersPanel({
         </h2>
         <p className="text-muted">
           {paid} of {group.member_count} paid
-          {collection.left > 0 && `, ${collection.left} took their share back`}
+          {collection.left > 0 && `, ${collection.left} got their share back`}
         </p>
       </div>
       <ul className="divide-y divide-border">
@@ -37,10 +38,11 @@ export function MembersPanel({
           const { label, ...style } = describe(row);
           // Your own refund has its own button on this page.
           const canRefund =
-            collection.status === "Failed" &&
+            isOver(collection) &&
             row.member !== viewer?.address &&
             row.paid_at !== null &&
-            !row.refunded;
+            !row.refunded &&
+            row.chipped_back === null;
           return (
             <li
               key={row.member}
@@ -58,7 +60,7 @@ export function MembersPanel({
                     )
                   }
                 >
-                  Refund {formatXlm(collection.amount)} XLM
+                  Refund {formatXlm(refundShare(collection))} XLM
                 </Button>
               )}
             </li>

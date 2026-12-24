@@ -17,6 +17,16 @@ describe("contract errors", () => {
     },
   );
 
+  it.each(["CollectionClosed", "NotRefundable"])(
+    "%s fits both a missed target and a closed collection",
+    (name) => {
+      const [code] = Object.entries(ContractErrors).find(
+        ([, { message }]) => message === name,
+      )!;
+      expect(contractErrorMessage(Number(code))).not.toContain("deadline");
+    },
+  );
+
   it("has a fallback for a code it does not know", () => {
     expect(contractErrorMessage(9999)).toBe(
       "The contract refused this (error 9999).",

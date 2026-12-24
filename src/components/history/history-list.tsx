@@ -10,6 +10,7 @@ const ICONS: Record<HistoryEvent["type"], IconName> = {
   paid: "up",
   refunded: "return",
   chipped_back: "return",
+  collection_closed: "return",
   payout_requested: "clock",
   payout_approved: "check",
   payout_executed: "down",

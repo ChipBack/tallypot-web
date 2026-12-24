@@ -1,4 +1,5 @@
 import { chipRing } from "@/lib/chip-ring";
+import { isOver } from "@/lib/closed/rules";
 import type { CollectionDetails } from "@/lib/collections";
 import { formatXlm } from "@/lib/money";
 import { Amount } from "./ui/amount";
@@ -27,7 +28,7 @@ export function CollectionProgress({
       >
         <ChipRing
           {...chipRing(collection)}
-          tone={status === "Failed" ? "quiet" : "brand"}
+          tone={isOver(collection) ? "quiet" : "brand"}
         >
           {/* Sized to the ring, so that any amount fits inside it. */}
           <span

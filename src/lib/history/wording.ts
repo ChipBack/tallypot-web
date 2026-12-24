@@ -23,7 +23,7 @@ export function describeOwnMoney({ type, amount }: HistoryEvent) {
   return { ...own, amount: own.sign + formatXlm(amount) };
 }
 
-/** The words before and after the address, for everyone in the group. */
+/** The words before and after the address, if there is one, for everyone in the group. */
 export const ACTIVITY: Record<
   HistoryEvent["type"],
   { before?: string; after?: string }
@@ -36,4 +36,5 @@ export const ACTIVITY: Record<
   payout_executed: { before: "A payout was sent to" },
   payout_failed: { before: "A payout failed for" },
   payout_cancelled: { before: "A payout was cancelled for" },
+  collection_closed: { before: "The collection closed. Left to give back:" },
 };

@@ -29,6 +29,13 @@ describe("readPage", () => {
     });
   });
 
+  it("reads a closed collection, which has no address", () => {
+    const row = { ...PAID, type: "collection_closed", address: null };
+    expect(readPage([row]).events).toMatchObject([
+      { type: "collection_closed", address: undefined, amount: 100_000_000n },
+    ]);
+  });
+
   it.each([
     ["an unknown type", { type: "officer_changed" }],
     ["no address", { address: null }],

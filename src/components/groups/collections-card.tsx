@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { chipRing } from "@/lib/chip-ring";
+import { isOver } from "@/lib/closed/rules";
 import { NEWEST_RECORDS } from "@/lib/contract-storage";
 import { formatDate } from "@/lib/time";
 import { CollectionStatusPill } from "../collection-summary";
@@ -43,7 +44,7 @@ export function CollectionsCard({
                 >
                   <ChipRing
                     {...chipRing(collection)}
-                    tone={status === "Failed" ? "quiet" : "brand"}
+                    tone={isOver({ status }) ? "quiet" : "brand"}
                     className="mt-1 w-12 shrink-0"
                   />
                   <span className="min-w-0 flex-1 space-y-2">

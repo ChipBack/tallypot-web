@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { isOver, refundShare } from "@/lib/closed/rules";
 import { checkPayment } from "@/lib/collection-calls";
 import type {
   CollectionDetails,
@@ -9,6 +10,7 @@ import type {
 } from "@/lib/collections";
 import type { Action } from "./action-dialog";
 import { AlertsOffer } from "./alerts/alerts-offer";
+import { RefundedNotice } from "./closed/refunded-notice";
 import { addMembersAction } from "./groups/group-actions";
 import { payAction, refundAction } from "./payment-actions";
 import { Amount } from "./ui/amount";
@@ -43,7 +45,7 @@ export function YourPayment({
       />
     );
   }
-  if (collection.status === "Failed") return null;
+  if (isOver(collection)) return null;
   if (!viewer.isMember) {
     return viewer.isOfficer ? (
       <Card aria-label="Your payment" className="space-y-4">
@@ -89,11 +91,7 @@ function PaymentRecord({ collection, viewer, onAction }: PaymentProps) {
   const paid = <Amount stroops={collection.amount} />;
 
   if (payment?.refunded) {
-    return (
-      <Notice tone="success">
-        <p className="text-lg font-semibold">You were refunded {paid}</p>
-      </Notice>
-    );
+    return <RefundedNotice collection={collection} member={address} />;
   }
   if (payment && payment.chipped_back !== null) {
     return (
@@ -105,11 +103,23 @@ function PaymentRecord({ collection, viewer, onAction }: PaymentProps) {
       </Notice>
     );
   }
-  if (collection.status === "Failed") {
+  if (isOver(collection)) {
+    const share = refundShare(collection);
     return (
       <Card aria-label="Your payment" className="space-y-4">
         <p className="text-lg">
-          You paid <strong>{paid}</strong> and can get all of it back.
+          You paid <strong>{paid}</strong> and can get{" "}
+          {share < collection.amount ? (
+            <>
+              <strong>
+                <Amount stroops={share} />
+              </strong>{" "}
+              back. That is an equal share of what is left, because some of the
+              money was already spent.
+            </>
+          ) : (
+            "all of it back."
+          )}
         </p>
         <Button
           className="w-full text-lg"

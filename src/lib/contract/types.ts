@@ -51,7 +51,7 @@ export interface Collection {
   deadline: bigint;
   group_id: number;
   /**
-   * How many payers took their share back and left.
+   * How many payers got their share back, by chipping back or by a refund.
    */
   left: number;
   /**
@@ -92,6 +92,10 @@ export interface MemberPayment {
   chipped_back: bigint | null;
   member: string;
   paid_at: bigint | null;
+  /**
+   * The `Refunded` event has the amount, which can be less than was paid if the
+   * collection had closed after some of the money was spent.
+   */
   refunded: boolean;
 }
 
@@ -121,13 +125,18 @@ export interface CollectionInfo {
    */
   { tag: "Open"; values: void } |
   /**
-   * Can be spent, never refunded.
+   * Can be spent, not refunded.
    */
   { tag: "Funded"; values: void } |
   /**
-   * Can be refunded, never spent.
+   * Missed its target. Can be refunded, never spent.
    */
-  { tag: "Failed"; values: void };
+  { tag: "Failed"; values: void } |
+  /**
+   * Reached its target, but the payers still in no longer add up to it. What is
+   * left can be refunded, never spent.
+   */
+  { tag: "Closed"; values: void };
 
 /**
  * The numbers are part of the public interface. Add new ones at the end.
@@ -303,6 +312,17 @@ export interface PayoutRequestedEvent {
 }
 
 /**
+ * Too many payers left. `balance` is what the others can now be refunded.
+ */
+export interface CollectionClosedEvent {
+  name: "CollectionClosed";
+  data: {
+    collection_id: number;
+    balance?: bigint;
+  };
+}
+
+/**
  * Event: CollectionOpened
  */
 export interface CollectionOpenedEvent {
@@ -330,5 +350,5 @@ export interface OfficerChangeProposedEvent {
     new?: string;
   };
 }
-    export type ContractEvent = PaidEvent | RefundedEvent | ChippedBackEvent | MemberAddedEvent | GroupCreatedEvent | PayoutFailedEvent | OfficerChangedEvent | PayoutApprovedEvent | PayoutExecutedEvent | PayoutCancelledEvent | PayoutRequestedEvent | CollectionOpenedEvent | OfficerChangeProposedEvent;
+    export type ContractEvent = PaidEvent | RefundedEvent | ChippedBackEvent | MemberAddedEvent | GroupCreatedEvent | PayoutFailedEvent | OfficerChangedEvent | PayoutApprovedEvent | PayoutExecutedEvent | PayoutCancelledEvent | PayoutRequestedEvent | CollectionClosedEvent | CollectionOpenedEvent | OfficerChangeProposedEvent;
     

@@ -86,7 +86,10 @@ function Activity({ groupId, collectionId, titles, viewer }: ActivityProps) {
             return {
               what: (
                 <>
-                  {before} <Address address={address} viewer={viewer} short />{" "}
+                  {before}{" "}
+                  {address && (
+                    <Address address={address} viewer={viewer} short />
+                  )}{" "}
                   {after}
                 </>
               ),

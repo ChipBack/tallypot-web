@@ -1,4 +1,11 @@
 import { waitFor } from "@/lib/reads";
+import {
+  contractCloses,
+  nextChipBackCloses,
+  refundShare,
+  sharesAreEqual,
+} from "@/lib/closed/rules";
+import { CAN_CLOSE, CLOSES_COLLECTION } from "@/lib/closed/wording";
 import { chipBack, pay, refund } from "@/lib/collection-calls";
 import { type CollectionDetails, readMembership } from "@/lib/collections";
 import { chipBackShare } from "@/lib/payouts/rules";
@@ -42,6 +49,7 @@ export function payAction(
             </strong>
           )}
         </li>
+        {contractCloses() && <li>{CAN_CLOSE}</li>}
         <li>There is no network fee. We cover it.</li>
       </Points>
     ),
@@ -64,7 +72,7 @@ export function refundAction(
   member: string,
   viewer: string | undefined,
 ): Action {
-  const { amount } = collection;
+  const amount = refundShare(collection);
   return {
     title: `Refund ${formatXlm(amount)} XLM?`,
     review: (
@@ -87,7 +95,12 @@ export function refundAction(
       picture: <MovingShare to="owner" />,
       message: (
         <>
-          <Amount stroops={amount} />{" "}
+          {/* Another refund could land first and change how it rounds. */}
+          {sharesAreEqual(collection) ? (
+            <Amount stroops={amount} />
+          ) : (
+            "The share"
+          )}{" "}
           {member === viewer
             ? "is back in your wallet."
             : "went back to the person who paid."}
@@ -123,9 +136,15 @@ export function chipBackAction(
           )}
         </li>
         <li>
-          {balance - share < payout.amount
-            ? "Without your share there is not enough money for this payout, so it should fail."
-            : "This payout can still go ahead. If enough people leave, it fails."}
+          {nextChipBackCloses(collection) ? (
+            <>
+              <strong>{CLOSES_COLLECTION.what}</strong> {CLOSES_COLLECTION.then}
+            </>
+          ) : balance - share < payout.amount ? (
+            "Without your share there is not enough money for this payout, so it should fail."
+          ) : (
+            "This payout can still go ahead. If enough people leave, it fails."
+          )}
         </li>
       </Points>
     ),

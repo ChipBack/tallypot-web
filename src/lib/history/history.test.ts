@@ -72,7 +72,7 @@ describe("loadHistory", () => {
 
   it("reads on past other people's events until it has enough", async () => {
     groups = { 1: [...rows(250, 10_000, 1, "CBEN"), row(3), row(2)] };
-    const mine = (event: { address: string }) => event.address === "CANA";
+    const mine = (event: { address?: string }) => event.address === "CANA";
     const { events, hasMore } = await loadHistory([1], 1, mine);
     expect(ids(events)).toEqual([3, 2]);
     expect(hasMore).toBe(false);

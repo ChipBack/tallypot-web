@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { closedText } from "@/lib/closed/wording";
 import type { CollectionPageData } from "@/lib/collections";
 import { formatDate, formatDuration } from "@/lib/time";
 import { CollectionProgress } from "./collection-progress";
@@ -9,7 +10,8 @@ import { Pill } from "./ui/pill";
 const STATUS = {
   Open: { label: "Collecting", icon: "○", tone: "neutral" },
   Funded: { label: "Target reached", icon: "✓", tone: "good" },
-  Failed: { label: "Closed, target missed", icon: "✕", tone: "bad" },
+  Failed: { label: "Target missed", icon: "✕", tone: "bad" },
+  Closed: { label: "Closed", icon: "↩", tone: "neutral" },
 } as const;
 
 export function CollectionStatusPill({
@@ -67,6 +69,7 @@ export function CollectionSummary({ data }: { data: CollectionPageData }) {
             paid can get it back.
           </>
         )}
+        {status === "Closed" && closedText(data.collection)}
       </p>
 
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-x-4 gap-y-5 border-t border-border pt-5">
