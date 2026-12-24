@@ -8,6 +8,7 @@ import type {
   Viewer,
 } from "@/lib/collections";
 import type { Action } from "./action-dialog";
+import { addMembersAction } from "./groups/group-actions";
 import { payAction, refundAction } from "./payment-actions";
 import { Amount } from "./ui/amount";
 import { Button } from "./ui/button";
@@ -43,8 +44,26 @@ export function YourPayment({
   }
   if (collection.status === "Failed") return null;
   if (!viewer.isMember) {
-    // An officer does not have to be a member, so this is no surprise to them.
-    return viewer.isOfficer ? null : (
+    return viewer.isOfficer ? (
+      <Card aria-label="Your payment" className="space-y-4">
+        <p className="text-pretty">
+          You are an officer, but only members can pay. Add yourself as a member
+          to pay too.
+        </p>
+        <Button
+          className="w-full"
+          onClick={() =>
+            onAction(
+              addMembersAction(viewer.address, collection.group_id, [
+                viewer.address,
+              ]),
+            )
+          }
+        >
+          Add me as a member
+        </Button>
+      </Card>
+    ) : (
       <Card aria-label="Your payment" className="space-y-4">
         <Notice tone="warning">
           You are not a member of this group yet. Send this address to an

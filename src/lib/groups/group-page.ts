@@ -19,6 +19,8 @@ export interface GroupPageData {
   id: number;
   group: Group;
   members: string[];
+  /** Officers who cannot pay, because the contract lets only members do that. */
+  officersNotMembers: string[];
   /** Which page of members this is, from 0. */
   membersPage: number;
   /** Newest first. */
@@ -42,23 +44,27 @@ export async function loadGroupPage(
   const { closeTime } = await rpcServer.getLatestLedger();
   const ledgerTime = Number(closeTime);
   noteLedgerTime(ledgerTime);
-  const [members, collections, proposals, viewerIsMember] = await Promise.all([
+  const [members, collections, proposals, known] = await Promise.all([
     getMembers(id, membersPage),
     getCollections(id, ledgerTime),
     getProposals(id, group.officers),
-    viewerAddress ? findMembers(id, [viewerAddress]) : undefined,
+    // A set, because the RPC refuses a request that has the same key twice.
+    findMembers(id, [
+      ...new Set([...group.officers, ...(viewerAddress ? [viewerAddress] : [])]),
+    ]),
   ]);
   return {
     id,
     group,
     members,
+    officersNotMembers: group.officers.filter((officer) => !known.has(officer)),
     membersPage,
     ...collections,
     proposals,
     viewer: viewerAddress
       ? {
           address: viewerAddress,
-          isMember: viewerIsMember?.has(viewerAddress) ?? false,
+          isMember: known.has(viewerAddress),
           isOfficer: group.officers.includes(viewerAddress),
         }
       : undefined,
