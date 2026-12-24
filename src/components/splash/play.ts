@@ -10,28 +10,21 @@ const LATEST_START_MS = 1_300;
 const STILL_MS = 2_600;
 const LEAVE_MS = 350;
 
-/** Plays the splash if `gate.ts` has shown it. Returns a way to stop everything. */
-export function playSplash(
-  splash: HTMLElement,
-  stage: HTMLElement,
-): (() => void) | undefined {
+/** Plays the splash if `gate.ts` has shown it, and removes every trace of it. */
+export function playSplash(): void {
   const root = document.documentElement;
-  if (!root.dataset.splash) return undefined;
+  const splash = document.querySelector<HTMLElement>(".splash");
+  if (!splash || !root.dataset.splash) return;
 
   const listening = new AbortController();
   const canvas = document.createElement("canvas");
   const worker = drawOn(canvas, splash);
   let timer = setTimeout(end, STILL_MS + LEAVE_MS - shownFor(splash));
 
-  function stop() {
+  function end() {
     listening.abort();
-    clearTimeout(timer);
     worker?.terminate();
     canvas.remove();
-  }
-
-  function end() {
-    stop();
     delete root.dataset.splash;
   }
 
@@ -65,13 +58,12 @@ export function playSplash(
     const from = Math.max(0, waited + duration + LEAVE_MS - LONGEST_MS);
     // The words' animation has been waiting since the splash appeared.
     splash.style.setProperty("--word-delay", `${waited + wordAt - from}ms`);
-    stage.append(canvas);
+    splash.querySelector(".splash-stage")?.append(canvas);
     root.dataset.splash = "scene";
     send(worker, { type: "play", from });
     clearTimeout(timer);
     timer = setTimeout(leave, duration - from);
   });
-  return stop;
 }
 
 /** Starts the 3D scene, or returns nothing if this browser cannot draw it so. */
