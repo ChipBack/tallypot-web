@@ -1,18 +1,5 @@
-import { config } from "../config";
 import type { Collection } from "../contract/types";
 import { chipBackShare } from "../payouts/rules";
-
-/**
- * The first contract, which never closes a collection. Once no site uses it any
- * more, delete this and `contractCloses`, and what they switch off.
- */
-export const CONTRACT_WITHOUT_CLOSING =
-  "CDWAXCB5AY2OYSSHUQ2RS7NHB5HEPT3I2ENMFCZX3W6TAFANI2U5XF3B";
-
-/** Whether chip backs can close a collection on the contract this app uses. */
-export function contractCloses(): boolean {
-  return config.contractId !== CONTRACT_WITHOUT_CLOSING;
-}
 
 type Payments = Pick<Collection, "total" | "amount" | "left">;
 
@@ -42,7 +29,7 @@ export function nextChipBackCloses(
   collection: Payments & Pick<Collection, "target">,
 ): boolean {
   const next = { ...collection, left: collection.left + 1 };
-  return contractCloses() && fellBelowTarget(next);
+  return fellBelowTarget(next);
 }
 
 type Refundable = Payments &

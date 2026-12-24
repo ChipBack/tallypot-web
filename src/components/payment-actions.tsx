@@ -1,6 +1,5 @@
 import { waitFor } from "@/lib/reads";
 import {
-  contractCloses,
   nextChipBackCloses,
   refundShare,
   sharesAreEqual,
@@ -49,7 +48,7 @@ export function payAction(
             </strong>
           )}
         </li>
-        {contractCloses() && <li>{CAN_CLOSE}</li>}
+        <li>{CAN_CLOSE}</li>
         <li>There is no network fee. We cover it.</li>
       </Points>
     ),

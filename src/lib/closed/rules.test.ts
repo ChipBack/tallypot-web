@@ -1,7 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { config } from "../config";
+import { describe, expect, it } from "vitest";
 import {
-  CONTRACT_WITHOUT_CLOSING,
   nextChipBackCloses,
   provenRefund,
   refundShare,
@@ -19,26 +17,16 @@ const closed = {
 };
 const failed = { ...closed, status: "Failed", total: 30n, left: 0 };
 
-afterEach(() => vi.restoreAllMocks());
-
 describe("nextChipBackCloses", () => {
   it("is true when the target needs everybody still in", () => {
     expect(nextChipBackCloses({ ...closed, left: 0 })).toBe(true);
     expect(nextChipBackCloses({ ...closed, total: 60n, left: 0 })).toBe(false);
     expect(nextChipBackCloses({ ...closed, total: 60n, left: 1 })).toBe(true);
   });
-
-  it("is never true on the contract without the rule", () => {
-    vi.spyOn(config, "contractId", "get").mockReturnValue(
-      CONTRACT_WITHOUT_CLOSING,
-    );
-    expect(nextChipBackCloses({ ...closed, left: 0 })).toBe(false);
-  });
 });
 
 describe("refundShare", () => {
   it("is the full payment after a missed target", () => {
-    // The first contract does not count refunds in `left`.
     expect(refundShare({ ...failed, balance: 10n })).toBe(10n);
   });
 

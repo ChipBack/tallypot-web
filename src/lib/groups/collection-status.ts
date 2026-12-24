@@ -1,4 +1,4 @@
-import { contractCloses, fellBelowTarget } from "../closed/rules";
+import { fellBelowTarget } from "../closed/rules";
 import type { Collection, CollectionStatus } from "../contract/types";
 
 /**
@@ -13,9 +13,7 @@ export function collectionStatus(
   now: number,
 ): CollectionStatus["tag"] {
   if (collection.total >= collection.target) {
-    return contractCloses() && fellBelowTarget(collection)
-      ? "Closed"
-      : "Funded";
+    return fellBelowTarget(collection) ? "Closed" : "Funded";
   }
   return now <= collection.deadline ? "Open" : "Failed";
 }
