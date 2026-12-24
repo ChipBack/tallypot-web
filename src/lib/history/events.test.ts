@@ -36,6 +36,12 @@ describe("readPage", () => {
     ]);
   });
 
+  it("reads the officer behind a payout, if the backend knows", () => {
+    const row = { ...PAID, type: "payout_approved", by: "CBEN" };
+    const { events } = readPage([row, { ...row, by: null }]);
+    expect(events.map(({ by }) => by)).toEqual(["CBEN", undefined]);
+  });
+
   it.each([
     ["an unknown type", { type: "officer_changed" }],
     ["no address", { address: null }],

@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { loadHistory } from "@/lib/history/history";
-import { ACTIVITY } from "@/lib/history/wording";
+import { describeActivity } from "@/lib/history/wording";
 import { Address } from "../ui/address";
 import { Amount } from "../ui/amount";
 import { Button } from "../ui/button";
@@ -81,11 +81,13 @@ function Activity({ groupId, collectionId, titles, viewer }: ActivityProps) {
         <HistoryList
           events={data.events.slice(0, shown)}
           linked={titles !== undefined}
-          describe={({ type, address, amount, collectionId }) => {
-            const { before, after } = ACTIVITY[type];
+          describe={(event) => {
+            const { address, amount, collectionId } = event;
+            const { by, before, after } = describeActivity(event);
             return {
               what: (
                 <>
+                  {by && <Address address={by} viewer={viewer} short />}{" "}
                   {before}{" "}
                   {address && (
                     <Address address={address} viewer={viewer} short />
