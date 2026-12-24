@@ -109,7 +109,7 @@ try {
 
   console.log("\nBen opens a collection");
   await ben.open(`/groups/${groupId}`);
-  await ben.click("Open a collection");
+  await ben.click("Start a new collection");
   await ben.sees("60 seconds, for demos only");
   assert(await ben.page.getByLabel("3 days").isChecked());
   await ben.page.getByLabel("What the money is for").fill("Tents and lights");
@@ -122,7 +122,7 @@ try {
   await ben.click("Continue");
   await ben.page.getByRole("dialog").waitFor();
   await ben.screenshot("13-collection-confirm");
-  await ben.confirm("Open the collection", "The collection is open");
+  await ben.confirm("Start the collection", "The collection is open");
   await ben.screenshot("14-collection-opened");
   await ben.page.getByRole("link", { name: /Go to collection/ }).click();
   await ben.page.waitForURL(/\/collections\/\d+$/);
@@ -135,6 +135,9 @@ try {
   assert.equal(BigInt(collection.amount!), SHARE);
   assert.equal(BigInt(collection.target!), 2n * SHARE);
   assert.equal(Number(collection.notice), 60);
+  await ben.page.getByText(/^Group: /).getByRole("link").click();
+  await ben.page.waitForURL(`**/groups/${groupId}`);
+  await ben.sees("Start a new collection"); // A group can have many.
 
   console.log("\nAna and Ben replace Max with Zoe");
   await ana.open(`/groups/${groupId}`);
@@ -154,6 +157,7 @@ try {
   await max.screenshot("17-replace-you");
   await mia.open(`/groups/${groupId}`);
   await mia.sees("Needs a second officer");
+  await mia.sees("Only an officer of this group can start");
   await seesNoOfficerButtons(mia);
   await mia.screenshot("18-member");
   await ben.open(`/groups/${groupId}`);
@@ -241,6 +245,6 @@ try {
 }
 
 async function seesNoOfficerButtons({ page }: Person): Promise<void> {
-  const names = /Add members|Open a collection|Replace an officer|approve/;
+  const names = /Add members|Start a new collection|Replace an officer|approve/;
   assert.equal(await page.getByRole("button", { name: names }).count(), 0);
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { closedText } from "@/lib/closed/wording";
 import type { CollectionPageData } from "@/lib/collections";
@@ -36,7 +37,12 @@ export function CollectionHeading({ data }: { data: CollectionPageData }) {
       <h1 className="text-3xl font-semibold tracking-tight text-balance wrap-anywhere sm:text-4xl">
         {collection.title}
       </h1>
-      <p className="text-muted wrap-anywhere">{group.name}</p>
+      <p className="text-muted wrap-anywhere">
+        Group:{" "}
+        <Link href={`/groups/${collection.group_id}`} className="link">
+          {group.name || `Group ${collection.group_id}`}
+        </Link>
+      </p>
     </div>
   );
 }
