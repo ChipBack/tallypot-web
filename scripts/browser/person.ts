@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import type { Browser, BrowserContext, Page } from "playwright-core";
+import type {
+  Browser,
+  BrowserContext,
+  CDPSession,
+  Page,
+} from "playwright-core";
 import { balanceOf, confirmTransaction } from "./testnet.ts";
 
 const { SCREENSHOTS, WEB_URL = "http://localhost:3000" } = process.env;
@@ -14,9 +19,12 @@ export class Person {
   readonly page: Page;
   address = "";
 
-  private constructor(name: string, page: Page) {
+  private readonly passkeys: PasskeyDevice;
+
+  private constructor(name: string, page: Page, passkeys: PasskeyDevice) {
     this.name = name;
     this.page = page;
+    this.passkeys = passkeys;
   }
 
   /** Opens the app on a new device, or a given one, and creates a wallet. */
@@ -30,13 +38,23 @@ export class Person {
         : device;
     const page = await context.newPage();
     page.setDefaultTimeout(90_000);
-    await addPasskeyDevice(page);
-    const person = new Person(name, page);
+    const person = new Person(name, page, await PasskeyDevice.add(page));
     await page.goto(WEB_URL);
     await page.getByRole("button", { name: "Create a wallet" }).click();
     person.address = await person.readAddress();
     console.log(`${name} created wallet ${person.address}`);
     return person;
+  }
+
+  /** Opens the app in a new browser that has the same passkey and nothing else. */
+  async onNewDevice(browser: Browser): Promise<Person> {
+    const context = await browser.newContext({ viewport: PHONE });
+    const page = await context.newPage();
+    page.setDefaultTimeout(90_000);
+    const passkeys = await PasskeyDevice.add(page);
+    await passkeys.copyFrom(this.passkeys);
+    await page.goto(WEB_URL);
+    return new Person(this.name, page, passkeys);
   }
 
   async readAddress(): Promise<string> {
@@ -126,17 +144,46 @@ export class Person {
   }
 }
 
-async function addPasskeyDevice(page: Page): Promise<void> {
-  const devtools = await page.context().newCDPSession(page);
-  await devtools.send("WebAuthn.enable");
-  await devtools.send("WebAuthn.addVirtualAuthenticator", {
-    options: {
-      protocol: "ctap2",
-      transport: "internal",
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
-    },
-  });
+/** A virtual fingerprint reader, with the passkeys it holds. */
+class PasskeyDevice {
+  readonly devtools: CDPSession;
+  readonly authenticatorId: string;
+
+  private constructor(devtools: CDPSession, authenticatorId: string) {
+    this.devtools = devtools;
+    this.authenticatorId = authenticatorId;
+  }
+
+  static async add(page: Page): Promise<PasskeyDevice> {
+    const devtools = await page.context().newCDPSession(page);
+    await devtools.send("WebAuthn.enable");
+    const { authenticatorId } = await devtools.send(
+      "WebAuthn.addVirtualAuthenticator",
+      {
+        options: {
+          protocol: "ctap2",
+          transport: "internal",
+          hasResidentKey: true,
+          hasUserVerification: true,
+          isUserVerified: true,
+          automaticPresenceSimulation: true,
+        },
+      },
+    );
+    return new PasskeyDevice(devtools, authenticatorId);
+  }
+
+  /** What iCloud Keychain or Google Password Manager does between devices. */
+  async copyFrom(other: PasskeyDevice): Promise<void> {
+    const { credentials } = await other.devtools.send(
+      "WebAuthn.getCredentials",
+      { authenticatorId: other.authenticatorId },
+    );
+    for (const credential of credentials) {
+      await this.devtools.send("WebAuthn.addCredential", {
+        authenticatorId: this.authenticatorId,
+        credential,
+      });
+    }
+  }
 }

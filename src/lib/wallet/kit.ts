@@ -18,9 +18,11 @@ export function loadKit(): Promise<PasskeyKit> {
 }
 
 async function createKit(): Promise<PasskeyKit> {
-  const { IndexedDBStorage, SmartAccountKit } =
-    await import("smart-account-kit");
-  const storage = new IndexedDBStorage();
+  const [{ SmartAccountKit }, { WalletStorage }] = await Promise.all([
+    import("smart-account-kit"),
+    import("./wallet-storage"),
+  ]);
+  const storage = new WalletStorage();
   const kit = new SmartAccountKit({
     rpcUrl: config.rpcUrl,
     networkPassphrase: config.networkPassphrase,

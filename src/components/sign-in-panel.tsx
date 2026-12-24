@@ -70,8 +70,9 @@ export function SignInPanel() {
       {error && <Notice tone="error">{error}</Notice>}
       <StillOnNotice />
       <p className="text-sm text-pretty text-muted">
-        For now, your wallet may only open in the browser where you create it. If
-        you lose your passkey, you lose the wallet. We cannot recover it.
+        Already have a wallet? Choose Sign in, also on a new phone or from your
+        Home Screen. If you lose your passkey, you lose the wallet. We cannot
+        recover it.
       </p>
     </Card>
   );
