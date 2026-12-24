@@ -24,7 +24,7 @@ Open http://localhost:3000. Signing up and paying also need the relay from
 [tallypot-backend](https://github.com/ChipBack/tallypot-backend), which pays the
 network fees. Run it on port 3001, or put its address in `NEXT_PUBLIC_RELAY_URL`
 with `/relay` at the end. `NEXT_PUBLIC_BACKEND_URL` is the same address without
-`/relay`. It can stay blank, but then nobody can turn on alerts or see history.
+`/relay`. It can stay blank, but then nobody can turn on alerts or see history and names.
 
 Use `localhost`, not `127.0.0.1`: a passkey only works on the exact site it was
 made on. The same goes for the live address, so changing it later locks everyone
@@ -38,6 +38,8 @@ out of their wallet.
 - See your groups, create one with 3 to 5 officers, and copy an invite for it
 - As an officer: add up to 20 members at once, open a collection, and replace another
   officer once a second one approves
+- Make an invite link, so that people type their name and an officer adds them without
+  copying addresses. Their names then show beside the addresses
 - Open a collection by its number: see the progress, the officers and who has paid,
   pay in, and refund anyone who paid if the target was missed
 - Ask for a payout, approve someone else's, and cancel your own
@@ -52,7 +54,7 @@ out of their wallet.
   **Activity** on a group or collection page
 
 Nobody pays a network fee. Everything on the group and collection pages except
-**Activity** is read from the contract, so they work without the backend. The contract cannot list a
+**Activity** and names is read from the contract, so they work without the backend. The contract cannot list a
 group's collections or a collection's payouts, so the app reads the newest 1,000 of
 the whole contract and keeps the ones that belong. Older ones would be missing from
 the list, but never the approved payout, because the collection holds its number.
@@ -94,6 +96,23 @@ coming back to that page after 5 minutes away. A tap or any key skips it. The ap
 **History** covers the groups the wallet is in now. It leaves out groups that use another
 token, because anyone can make a worthless one and send it to somebody. The backend does
 not record test money or **Send money**, so the page says that they are not listed.
+
+## Names and invite links
+
+The backend keeps the names and the invite codes; its README describes both. The code in
+`src/lib/names` and `src/components/names` follows these rules:
+
+- **Nobody checks a name.** Anyone with the link can type any name, for any address, and two
+  people can type the same one. So a name is only ever shown beside an address. Where money
+  or rights are at stake the whole address stays, and the name says that it is unchecked
+- **The code stays private.** It is in the link after the `#`, which browsers do not send to
+  servers. The app takes it out of the address bar, keeps it on the device, and sends it only
+  to the backend. If an old link is opened later, the app goes back to the code that works
+- **Officers prove who they are** to make or replace a link, or to remove a name. Their
+  passkey signs a transfer of 0 XLM to themselves. That goes to the backend, which only checks
+  it, and never to the relay
+- **Nothing waits for names.** If the backend is away or the code was replaced, the pages show
+  addresses, as they do for people who never had a link
 
 ## Payout alerts
 
@@ -172,6 +191,17 @@ the CLI identity only reads.
 
 ```sh
 OFFICER=my-identity pnpm test:groups
+```
+
+### Check names and invite links
+
+An officer makes a link, and a new person joins with it, is added and pays. Others type the
+same name and names that try to break the page. The check then replaces the link, removes a
+name, and looks at what people without a working link see. It takes about 6 minutes. The
+backend needs its database and must use the same contract.
+
+```sh
+OFFICER=my-identity pnpm test:names
 ```
 
 ### Check signing in on another device
