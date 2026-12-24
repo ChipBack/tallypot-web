@@ -1,14 +1,16 @@
 /**
- * Runs before the first paint, so the app never flashes before the splash. It
- * shows only when somebody opens the app at its start page. Whoever follows a link
- * to a collection or a payout alert goes straight there, because time can matter,
- * and does not get a splash later in that session either.
+ * Shows the splash if somebody opens the app at its start page. Whoever follows a
+ * link to a collection or a payout alert goes straight there, because time can matter.
  */
-export const SPLASH_GATE = `try {
-  const seen = sessionStorage.getItem("chipback:splash");
-  sessionStorage.setItem("chipback:splash", "seen");
+export function openSplash(): void {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!seen && !calm && location.pathname === "/") {
+  if (!calm && location.pathname === "/") {
     document.documentElement.dataset.splash = "still";
   }
-} catch {}`;
+}
+
+/**
+ * Runs before the first paint, so the app never flashes before the splash. The
+ * function becomes text here, so it cannot use anything from outside itself.
+ */
+export const SPLASH_GATE = `(${openSplash.toString()})()`;
