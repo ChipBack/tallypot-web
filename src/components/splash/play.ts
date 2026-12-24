@@ -1,3 +1,4 @@
+// Runs as a file of its own, `/splash.js`, so it does not wait for the app to load.
 import { openSplash } from "./gate";
 import type { FromWorker, ToWorker } from "./worker";
 
@@ -6,14 +7,14 @@ import type { FromWorker, ToWorker } from "./worker";
  * scene is not ready by then, the still takes its place, for as long as the second.
  * A first visit on a phone has to download the scene, which can take a few seconds.
  */
-const LATEST_START_MS = 4_000;
+const LATEST_START_MS = 5_000;
 const STILL_MS = 1_000;
 const LEAVE_MS = 350;
 /** A phone keeps the app open for days. After this long away, it is a new visit. */
 const AWAY_MS = 5 * 60_000;
 
 /** Plays the splash now, and again when somebody comes back to the start page. */
-export function startSplash(): void {
+function startSplash(): void {
   playSplash();
   let leftAt = Infinity;
   document.addEventListener("visibilitychange", () => {
@@ -35,6 +36,7 @@ function playSplash(): void {
   const listening = new AbortController();
   const canvas = document.createElement("canvas");
   const worker = drawOn(canvas, splash);
+  let isReady = false;
   let timer = setTimeout(
     end,
     LATEST_START_MS + STILL_MS + LEAVE_MS - shownFor(splash),
@@ -44,7 +46,9 @@ function playSplash(): void {
 
   function end() {
     listening.abort();
-    worker?.terminate();
+    // A scene that is still loading may finish, so that the next visit has it cached.
+    if (isReady) worker?.terminate();
+    else worker?.addEventListener("message", () => worker.terminate());
     canvas.remove();
     splash?.removeAttribute("style");
     delete root.dataset.splash;
@@ -81,10 +85,11 @@ function playSplash(): void {
   }
 
   worker?.addEventListener("message", ({ data }: MessageEvent<FromWorker>) => {
+    isReady = true;
     if (data.type === "unavailable") return showStill();
     if (root.dataset.splash !== "still") return;
     const waited = shownFor(splash);
-    if (waited > LATEST_START_MS) return worker.terminate();
+    if (waited > LATEST_START_MS) return;
     const { wordAt, duration } = data;
     // The words' animation has been waiting since the splash appeared.
     splash.style.setProperty("--word-delay", `${waited + wordAt}ms`);
@@ -103,9 +108,7 @@ function drawOn(
 ): Worker | undefined {
   if (!("transferControlToOffscreen" in canvas)) return undefined;
   if (shownFor(splash) > LATEST_START_MS) return undefined;
-  const worker = new Worker(new URL("./worker.ts", import.meta.url), {
-    type: "module",
-  });
+  const worker = new Worker("/splash-worker.js");
   const offscreen = canvas.transferControlToOffscreen();
   const view = {
     width: splash.clientWidth,
@@ -127,4 +130,10 @@ function send(
 /** How long people have been looking at it. Its own animation starts with it. */
 function shownFor(splash: HTMLElement): number {
   return Number(splash.getAnimations()[0]?.currentTime ?? 0);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startSplash);
+} else {
+  startSplash();
 }

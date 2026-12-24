@@ -7,7 +7,7 @@ import { Mark } from "../ui/mark";
  */
 export function Splash() {
   return (
-    <div aria-hidden="true" className="splash">
+    <div aria-hidden="true" className="splash" suppressHydrationWarning>
       <div className="splash-light" />
       <div className="splash-halo" />
       {/* Tells React to leave alone what `play.ts` puts in here. */}

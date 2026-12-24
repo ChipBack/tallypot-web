@@ -13,4 +13,5 @@ export function openSplash(): void {
  * Runs before the first paint, so the app never flashes before the splash. The
  * function becomes text here, so it cannot use anything from outside itself.
  */
-export const SPLASH_GATE = `(${openSplash.toString()})()`;
+export const SPLASH_GATE = `(${openSplash.toString()})();
+document.head.append(Object.assign(document.createElement("script"), { src: "/splash.js" }));`;

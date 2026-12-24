@@ -8,7 +8,11 @@ function open(pathname: string, { calm = false } = {}) {
   runInNewContext(SPLASH_GATE, {
     location: { pathname },
     matchMedia: () => ({ matches: calm }),
-    document: { documentElement: { dataset } },
+    document: {
+      documentElement: { dataset },
+      head: { append: () => {} },
+      createElement: () => ({}),
+    },
   });
   return dataset.splash !== undefined;
 }

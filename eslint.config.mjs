@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Written by `pnpm generate:contract`.
     "src/lib/contract/**",
+    // Written by scripts/build-splash.ts.
+    "public/splash*.js",
   ]),
 ]);
 

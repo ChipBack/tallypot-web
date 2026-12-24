@@ -8,8 +8,8 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/build-splash.ts && next dev",
+    "build": "node scripts/build-splash.ts && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -38,6 +38,7 @@
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
     "playwright-core": "^1.66.1",
+    "rolldown": "^1.5.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"

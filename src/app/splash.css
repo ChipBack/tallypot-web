@@ -11,7 +11,7 @@
   --mark: min(46cqw, 25cqh);
   --lift: 2.25rem;
   /* When the still appears, if there is no scene by then. Also in `play.ts`. */
-  --still-at: 4s;
+  --still-at: 5s;
   background: var(--color-background);
   touch-action: none;
   user-select: none;

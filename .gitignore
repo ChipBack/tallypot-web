@@ -2,6 +2,9 @@ node_modules/
 .next/
 dist/
 coverage/
+# Written by scripts/build-splash.ts.
+public/splash.js
+public/splash-worker.js
 *.tsbuildinfo
 next-env.d.ts
 .env
