@@ -1,3 +1,4 @@
+import { parseId } from "../collections";
 import { config } from "../config";
 
 // The code is in the part of the link after the #, which browsers never send to a
@@ -24,6 +25,19 @@ export function readInvite(hash: string): { code?: string } | undefined {
   // Chat apps can add a full stop or a bracket to a link.
   const code = /^[\w-]{1,64}/.exec(hash.slice(PREFIX.length))?.[0];
   return { code };
+}
+
+/**
+ * The group in a number, an invite link or a whole invite message. On iPhones the app
+ * on the Home Screen cannot see links opened in Safari, so people paste them there.
+ */
+export function readGroupText(
+  text: string,
+): { id: number; code?: string } | undefined {
+  const link = /\/groups\/(\d+)(#\S*)?/.exec(text);
+  const id = parseId(link?.[1] ?? text);
+  if (id === undefined) return undefined;
+  return { id, code: readInvite(link?.[2] ?? "")?.code };
 }
 
 /** The codes this device has for a group, newest first. */

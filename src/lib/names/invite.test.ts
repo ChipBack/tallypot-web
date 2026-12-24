@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { inviteMessage } from "../groups/invite";
 
 let invite: typeof import("./invite");
 let store: Map<string, string>;
@@ -35,6 +36,35 @@ describe("the link", () => {
   it.each(["#invite=", "#invite=%20abc", "#invite=<b>"])(
     "finds no code in the damaged %s",
     (hash) => expect(invite.readInvite(hash)).toEqual({ code: undefined }),
+  );
+});
+
+describe("text that somebody pastes", () => {
+  it("can be a group number", () => {
+    expect(invite.readGroupText(" 12 ")).toEqual({ id: 12 });
+  });
+
+  it("can be a link, with or without a code", () => {
+    const link = "https://chipback.example/groups/12";
+    expect(invite.readGroupText(link)).toEqual({ id: 12 });
+    expect(invite.readGroupText(`${link}#invite=a-B_9`)).toEqual({
+      id: 12,
+      code: "a-B_9",
+    });
+  });
+
+  it("can be the whole message, even on one line", () => {
+    const link = invite.inviteLink("https://chipback.example", 12, "a-B_9");
+    const message = inviteMessage("Room 5 trip", link, true);
+    const found = { id: 12, code: "a-B_9" };
+    expect(invite.readGroupText(message)).toEqual(found);
+    // A field with one line removes the line breaks.
+    expect(invite.readGroupText(message.replaceAll("\n", " "))).toEqual(found);
+  });
+
+  it.each(["", "Choir", "-1", "https://chipback.example/collections/3"])(
+    "finds no group in %j",
+    (text) => expect(invite.readGroupText(text)).toBeUndefined(),
   );
 });
 

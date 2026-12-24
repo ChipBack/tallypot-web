@@ -39,7 +39,8 @@ out of their wallet.
 - As an officer: add up to 20 members at once, open a collection, and replace another
   officer once a second one approves
 - Make an invite link, so that people type their name and an officer adds them without
-  copying addresses. Their names then show beside the addresses
+  copying addresses. Their names then show beside the addresses. **My groups** also takes a
+  pasted invite, for the app on an iPhone's Home Screen, which cannot open links from Safari
 - Open a collection by its number: see the progress, the officers and who has paid,
   pay in, and refund anyone who paid if the target was missed
 - Ask for a payout, approve someone else's, and cancel your own

@@ -158,7 +158,12 @@ try {
   await visitor.page.goto(link.href);
   await visitor.sees("Your invite link for this group does not work");
   await seesNoNames(visitor);
-  await mia.page.goto(newLink.href);
+  // The app on an iPhone's Home Screen never sees links, so people can paste them.
+  await mia.open("/groups");
+  await mia.page
+    .getByLabel("Group number or invite link")
+    .fill(`Join us on ChipBack. 1. Open ${newLink.href} 2. Create a wallet.`);
+  await mia.page.getByRole("button", { name: "Open", exact: true }).click();
   await mia.sees("Nobody checks the names here");
 
   console.log("\nAda removes a name");
