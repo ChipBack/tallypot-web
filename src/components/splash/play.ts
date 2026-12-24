@@ -1,9 +1,13 @@
 import type { Ready, ToWorker } from "./worker";
 
-/** If the scene is not ready this long after the splash appeared, the still stays. */
-const LATEST_START_MS = 850;
-/** As in `splash.css`: the still leaves by itself, and either takes this long to go. */
-const STILL_MS = 2_300;
+/** The most that anyone waits, from when the splash appears until it is gone. */
+const LONGEST_MS = 3_100;
+/**
+ * These three are also in `splash.css`. Until the first, there is only light. If the
+ * scene is not ready by then, the still takes its place, and leaves at the second.
+ */
+const LATEST_START_MS = 1_300;
+const STILL_MS = 2_600;
 const LEAVE_MS = 350;
 
 /** Plays the splash if `gate.ts` has shown it. Returns a way to stop everything. */
@@ -54,13 +58,18 @@ export function playSplash(
 
   worker?.addEventListener("message", ({ data }: MessageEvent<Ready>) => {
     if (root.dataset.splash !== "still") return;
-    if (shownFor(splash) > LATEST_START_MS) return worker.terminate();
-    splash.style.setProperty("--word-delay", `${data.wordAt}ms`);
+    const waited = shownFor(splash);
+    if (waited > LATEST_START_MS) return worker.terminate();
+    // A scene that starts late skips its first moments, so that it still ends in time.
+    const { wordAt, duration } = data;
+    const from = Math.max(0, waited + duration + LEAVE_MS - LONGEST_MS);
+    // The words' animation has been waiting since the splash appeared.
+    splash.style.setProperty("--word-delay", `${waited + wordAt - from}ms`);
     stage.append(canvas);
     root.dataset.splash = "scene";
-    send(worker, { type: "play" });
+    send(worker, { type: "play", from });
     clearTimeout(timer);
-    timer = setTimeout(leave, data.duration);
+    timer = setTimeout(leave, duration - from);
   });
   return stop;
 }

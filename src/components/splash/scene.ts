@@ -43,14 +43,15 @@ export async function createScene(
   const world = new World();
   world.environment = reflections(renderer);
   const studio = furnish(world);
-  const piles = [new ChipMaker(), new ChipMaker(true)].map((maker) =>
-    Array.from({ length: CHIPS }, () => maker.make()),
-  );
-  piles.forEach((chips, index) => {
+  const maker = new ChipMaker();
+  // The second pile is the reflection in the floor.
+  const piles = [1, -1].map((scale) => {
+    const chips = Array.from({ length: CHIPS }, () => maker.make());
     const pile = new Group();
     pile.add(...chips.map(({ object }) => object));
-    pile.scale.y = index === 0 ? 1 : -1; // The second one is the reflection.
+    pile.scale.y = scale;
     world.add(pile);
+    return chips;
   });
 
   // As `--mark` and `--lift` in splash.css, so that the words fit below it.

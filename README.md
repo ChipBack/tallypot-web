@@ -33,7 +33,7 @@ out of their wallet.
 ## What works
 
 - Create a wallet with a passkey, sign out, and sign in again
-- See the balance, copy the address and get test money
+- See the balance or hide it, copy the address and get test money
 - Send test XLM to another address
 - See your groups, create one with 3 to 5 officers, and copy an invite for it
 - As an officer: add up to 20 members at once, open a collection, and replace another
@@ -45,7 +45,7 @@ out of their wallet.
   wait, anyone can press **Send payment**
 - Turn on alerts after paying, or later from **Menu > Alerts**, to hear about a payout in
   time to chip back
-- See your own money in and out under **Menu > History**, and what everyone did under
+- See your own money in and out on the home page and under **History**, and what everyone did under
   **Activity** on a group or collection page
 
 Nobody pays a network fee. Everything on the group and collection pages except
@@ -62,6 +62,29 @@ A wallet opens anywhere its passkey is: another browser, another phone, or an iP
 Home Screen. The wallet's address comes from the passkey, so a browser that has never seen
 it can look up how the wallet was created: on the network for the first 7 days, and in a
 public index after that. Smart Account Kit then checks the answer before it opens anything.
+
+## The look
+
+`src/app/globals.css` holds the colours, glass and glow. Screens use those names, never raw
+colours. Red is the brand, so it never means that something went wrong: errors have an
+icon, an outline and their own tone, warnings are amber, and money in is green.
+
+A collection is drawn as a chip (`src/components/ui/chip-ring.tsx`). Each part is one
+payment, up to 36, and a share that was taken back stands outside the ring.
+
+### The splash
+
+Opening the app at its start page plays a 3D scene, once per session. It ends within about
+3 seconds, and a tap or any key skips it. The app loads underneath meanwhile.
+
+- `src/components/splash/gate.ts` decides before the first paint. There is no splash for
+  links to other pages, where time can matter, or for people who prefer less motion
+- three.js draws it in a worker, so slow graphics cannot hold up the app. It is a separate
+  download, and only when the splash shows
+- If the scene is not ready 1.3 seconds after the splash appears, or the browser has no
+  WebGL there, `src/app/splash.css` shows a still instead. A first visit often gets that
+
+To see it again, clear the session storage and reload the start page.
 
 ## History
 

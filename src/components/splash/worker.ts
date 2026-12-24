@@ -7,7 +7,8 @@ import { createScene, type View } from "./scene";
 
 export type ToWorker =
   | { type: "prepare"; canvas: OffscreenCanvas; view: View }
-  | { type: "play" };
+  /** `from` is how many milliseconds of the scene to skip. */
+  | { type: "play"; from: number };
 
 /** Sent when the first picture is ready. Times are in milliseconds from "play". */
 export interface Ready {
@@ -18,10 +19,10 @@ export interface Ready {
 /** Slower than this, and we draw less. */
 const SLOW_FRAME_MS = 30;
 
-let play: (() => void) | undefined;
+let play: ((from: number) => void) | undefined;
 
 self.onmessage = ({ data }: MessageEvent<ToWorker>) => {
-  if (data.type === "play") play?.();
+  if (data.type === "play") play?.(data.from);
   else void prepare(data.canvas, data.view);
 };
 
@@ -35,14 +36,14 @@ async function prepare(canvas: OffscreenCanvas, view: View) {
   if (!context) return; // The page keeps its still.
   const scene = await createScene(canvas, context, view);
 
-  play = () => {
+  play = (from) => {
     const start = performance.now();
     let frames = 0;
     const next = () => {
       const passed = performance.now() - start;
       frames += 1;
       if (frames === 8 && passed / frames > SLOW_FRAME_MS) scene.simplify();
-      scene.draw(passed / 1000);
+      scene.draw((from + passed) / 1000);
       requestAnimationFrame(next);
     };
     next();

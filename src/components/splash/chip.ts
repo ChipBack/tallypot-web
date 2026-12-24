@@ -8,6 +8,7 @@ import {
   MeshPhysicalMaterial,
   Shape,
   TorusGeometry,
+  type WebGLProgramParametersWithUniforms,
 } from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -50,19 +51,7 @@ export class ChipMaker {
   private readonly red = gloss(0xb00420);
   private readonly white = gloss(0xffeeea);
   private readonly dark = gloss(0x1c0206);
-  private readonly metal = new MeshPhysicalMaterial({
-    color: 0xff8f9c,
-    metalness: 1,
-    roughness: 0.22,
-  });
-
-  /** With `fade`, they look like reflections in a dark, polished floor. */
-  constructor(fade = false) {
-    if (!fade) return;
-    for (const material of [this.red, this.white, this.dark, this.metal]) {
-      fadeBelow(material);
-    }
-  }
+  private readonly metal = gloss(0xff8f9c, 1);
 
   make(): Chip {
     const share = this.mesh(this.share, this.white);
@@ -100,39 +89,44 @@ function sector(from: number, to: number): BufferGeometry {
     depth,
     bevelSize: BEVEL,
     bevelThickness: BEVEL,
-    bevelSegments: 5,
-    curveSegments: 48,
+    bevelSegments: 4,
+    curveSegments: 40,
   }).translate(0, 0, -depth / 2);
   return toCreasedNormals(flat, SMOOTH_BELOW);
 }
 
-/** Like lacquer: a coloured body under a clear, shiny coat. */
-function gloss(color: number): MeshPhysicalMaterial {
-  return new MeshPhysicalMaterial({
+/**
+ * Like lacquer: a coloured body under a clear, shiny coat. Every material here must
+ * use the same features, because each new combination takes a slow device a good
+ * part of a second to prepare.
+ */
+function gloss(color: number, metalness = 0): MeshPhysicalMaterial {
+  const material = new MeshPhysicalMaterial({
     color,
+    metalness,
     roughness: 0.42,
     clearcoat: 1,
     clearcoatRoughness: 0.05,
   });
+  material.onBeforeCompile = fadeBelowFloor;
+  return material;
 }
 
 /**
- * Lets a reflection fade out the further it is below the floor. It writes the
- * canvas's own transparency, so chips still hide the ones behind them.
+ * Chips below the floor are reflections, and fade the deeper they are. This writes
+ * the canvas's own transparency, so chips still hide the ones behind them.
  */
-function fadeBelow(material: MeshPhysicalMaterial) {
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace("void main() {", "varying float vHeight;\nvoid main() {")
-      .replace(
-        "#include <project_vertex>",
-        "#include <project_vertex>\nvHeight = (modelMatrix * vec4(transformed, 1.0)).y;",
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace("void main() {", "varying float vHeight;\nvoid main() {")
-      .replace(
-        "#include <dithering_fragment>",
-        "gl_FragColor *= 0.38 * smoothstep(-1.5, 0.0, vHeight);",
-      );
-  };
+function fadeBelowFloor(shader: WebGLProgramParametersWithUniforms) {
+  shader.vertexShader = shader.vertexShader
+    .replace("void main() {", "varying float vHeight;\nvoid main() {")
+    .replace(
+      "#include <project_vertex>",
+      "#include <project_vertex>\nvHeight = (modelMatrix * vec4(transformed, 1.0)).y;",
+    );
+  shader.fragmentShader = shader.fragmentShader
+    .replace("void main() {", "varying float vHeight;\nvoid main() {")
+    .replace(
+      "#include <dithering_fragment>",
+      "if (vHeight < 0.0) gl_FragColor *= 0.38 * smoothstep(-1.5, 0.0, vHeight);",
+    );
 }

@@ -43,7 +43,7 @@ export function reflections(renderer: WebGLRenderer): Texture {
     panel.lookAt(0, 0, 0);
     room.add(panel);
   }
-  return new PMREMGenerator(renderer).fromScene(room, 0.03).texture;
+  return new PMREMGenerator(renderer).fromScene(room).texture;
 }
 
 export interface Studio {
