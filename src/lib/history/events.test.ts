@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { PAGE_SIZE, readPage } from "./events";
+import { xlmContractId } from "../stellar";
+import {
+  PAGE_SIZE,
+  readGroupEvent,
+  readPage as readRows,
+  readWalletEvent,
+} from "./events";
 
 const PAID = {
   id: "0027555870221225984-0000000001",
@@ -12,7 +18,9 @@ const PAID = {
   txHash: "ae07",
 };
 
-describe("readPage", () => {
+const readPage = (rows: unknown) => readRows(rows, readGroupEvent);
+
+describe("a page of a group's history", () => {
   it("reads amounts and times", () => {
     expect(readPage([PAID])).toEqual({
       events: [
@@ -60,5 +68,52 @@ describe("readPage", () => {
 
   it("refuses an answer that is not a list", () => {
     expect(() => readPage({ error: "x" })).toThrow();
+  });
+});
+
+describe("a page of a wallet's history", () => {
+  const readMine = (rows: unknown) => readRows(rows, readWalletEvent);
+  const paid = { ...PAID, groupId: 7, by: null, token: xlmContractId };
+  const sent = {
+    ...paid,
+    type: "sent",
+    groupId: null,
+    collectionId: null,
+    address: "CBEN",
+  };
+
+  it("reads payments, and money sent and received with the other wallet", () => {
+    const { events } = readMine([paid, sent, { ...sent, type: "received" }]);
+    expect(events).toEqual([
+      expect.objectContaining({ type: "paid", collectionId: 53 }),
+      {
+        id: PAID.id,
+        type: "sent",
+        address: "CBEN",
+        amount: 100_000_000n,
+        at: 1_798_102_914n,
+        txHash: "ae07",
+      },
+      expect.objectContaining({ type: "received", address: "CBEN" }),
+    ]);
+  });
+
+  it.each([
+    ["another token", { token: "CWORTHLESS" }],
+    ["no token", { token: undefined }],
+    ["an unknown type", { type: "payout_requested" }],
+    ["no collection, though it is a payment", { collectionId: null }],
+    ["no address", { address: null }],
+  ])("leaves out a row with %s", (_, change) => {
+    expect(readMine([{ ...paid, ...change }, sent]).events).toHaveLength(1);
+  });
+
+  it("continues after a full page of another token", () => {
+    const rows = Array.from({ length: PAGE_SIZE }, (_, i) => ({
+      ...paid,
+      id: String(900 - i),
+      token: "CWORTHLESS",
+    }));
+    expect(readMine(rows)).toEqual({ events: [], next: "801" });
   });
 });

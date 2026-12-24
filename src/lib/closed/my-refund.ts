@@ -1,3 +1,4 @@
+import { fetchGroupPage } from "../history/events";
 import { loadHistory } from "../history/history";
 
 /**
@@ -10,7 +11,7 @@ export async function findRefund(
   member: string,
 ): Promise<bigint | undefined> {
   const { events } = await loadHistory(
-    [groupId],
+    (before) => fetchGroupPage(groupId, before),
     1,
     ({ type, address, ...event }) =>
       type === "refunded" &&

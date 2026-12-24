@@ -17,12 +17,11 @@ export interface WalletGroups {
 export async function fetchWalletGroups(
   address: string,
   backendUrl: string = config.backendUrl,
-  timeoutMs: number = TIMEOUT_MS,
 ): Promise<WalletGroups> {
   try {
     const [groups, status] = await Promise.all([
-      getJson(`/wallets/${address}/groups`, timeoutMs, backendUrl),
-      getJson("/status", timeoutMs, backendUrl),
+      getJson(`/wallets/${address}/groups`, TIMEOUT_MS, backendUrl),
+      getJson("/status", TIMEOUT_MS, backendUrl),
     ]);
     return {
       ids: readGroupIds(groups),

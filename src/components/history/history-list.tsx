@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { HistoryEvent } from "@/lib/history/events";
+import type { GroupEvent, WalletEvent } from "@/lib/history/events";
 import { formatDate } from "@/lib/time";
 import { ExplorerLink } from "../ui/explorer-link";
 import type { IconName } from "../ui/icon";
 import { IconTile } from "../ui/icon-tile";
 
-const ICONS: Record<HistoryEvent["type"], IconName> = {
+const ICONS: Record<(GroupEvent | WalletEvent)["type"], IconName> = {
   paid: "up",
   refunded: "return",
   chipped_back: "return",
@@ -16,6 +16,8 @@ const ICONS: Record<HistoryEvent["type"], IconName> = {
   payout_executed: "down",
   payout_failed: "cross",
   payout_cancelled: "minus",
+  sent: "up",
+  received: "down",
 };
 
 interface Row {
@@ -28,15 +30,15 @@ interface Row {
 }
 
 /** Events, newest first. The page decides how each one is worded. */
-export function HistoryList({
+export function HistoryList<Event extends GroupEvent | WalletEvent>({
   events,
   describe,
   linked = false,
   brief = false,
 }: {
-  events: HistoryEvent[];
-  describe: (event: HistoryEvent) => Row;
-  /** Makes each row open its collection. */
+  events: Event[];
+  describe: (event: Event) => Row;
+  /** Makes each row open its collection, if it has one. */
   linked?: boolean;
   /** Leaves out the receipts. */
   brief?: boolean;
@@ -56,7 +58,7 @@ export function HistoryList({
             <div className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-3">
               <div className="min-w-0 flex-[1_1_5rem]">
                 <p className="font-medium text-pretty wrap-anywhere">
-                  {linked ? (
+                  {linked && collectionId !== undefined ? (
                     // Covers the whole row, except the receipt.
                     <Link
                       href={`/collections/${collectionId}`}

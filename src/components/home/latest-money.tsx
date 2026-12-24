@@ -47,7 +47,8 @@ export function LatestMoney({
       )}
       {events?.length === 0 && (
         <p className="text-sm text-pretty text-muted">
-          Nothing yet. When you pay into a collection, it shows here.
+          Nothing yet. When you pay into a collection or send money, it shows
+          here.
         </p>
       )}
       {data && events && events.length > 0 && (

@@ -30,15 +30,15 @@ function MyHistory({ address }: { address: string }) {
   return (
     <>
       <p className="text-pretty text-muted">
-        Money in and out of your groups&apos; collections. Test money and Send
-        money are not listed yet.
+        Money you paid, sent or got through ChipBack. Test money is not listed,
+        and older entries can be missing.
       </p>
       <Card aria-label="Your money in and out">
         <HistoryStates
           history={data}
           failed={error !== undefined}
           shown={shown}
-          empty="Nothing yet. When you pay into a collection, it shows here a few seconds later."
+          empty="Nothing yet. When you pay into a collection or send money, it shows here a few seconds later."
           onMore={() => setShown(shown + STEP)}
           onRetry={reload}
         >
