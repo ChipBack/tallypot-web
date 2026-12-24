@@ -40,9 +40,8 @@ export function AlertsControl({ address }: { address: string | undefined }) {
           </p>
           <p>
             Allow them in the settings for this site or app, then come back
-            here. In most browsers, those open from the icon beside the
-            address. On an iPhone, open Settings, then Notifications, then
-            ChipBack.
+            here. In most browsers, those open from the icon beside the address.
+            On an iPhone, open Settings, then Notifications, then ChipBack.
           </p>
         </Notice>
       );
@@ -50,9 +49,7 @@ export function AlertsControl({ address }: { address: string | undefined }) {
       return (
         <>
           <Notice tone="success">
-            <p className="font-semibold">
-              Alerts are on for this device
-            </p>
+            <p className="font-semibold">Alerts are on for this device</p>
           </Notice>
           <TurnOffButton />
         </>

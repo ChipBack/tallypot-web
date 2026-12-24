@@ -36,32 +36,32 @@ export function CollectionsCard({
           {collections.map((collection) => {
             const { id, title, status, total, target, deadline } = collection;
             return (
-            <li key={id} >
-              <Link
-                href={`/collections/${id}`}
-                className="-mx-2 flex items-start gap-4 rounded-control p-2 transition-colors hover:bg-raised/60"
-              >
-                <ChipRing
-                  {...chipRing(collection)}
-                  tone={status === "Failed" ? "quiet" : "brand"}
-                  className="mt-1 w-12 shrink-0"
-                />
-                <span className="min-w-0 flex-1 space-y-2">
-                  <span className="block text-lg font-medium wrap-anywhere">
-                    {title || `Collection ${id}`}
+              <li key={id}>
+                <Link
+                  href={`/collections/${id}`}
+                  className="-mx-2 flex items-start gap-4 rounded-control p-2 transition-colors hover:bg-raised/60"
+                >
+                  <ChipRing
+                    {...chipRing(collection)}
+                    tone={status === "Failed" ? "quiet" : "brand"}
+                    className="mt-1 w-12 shrink-0"
+                  />
+                  <span className="min-w-0 flex-1 space-y-2">
+                    <span className="block text-lg font-medium wrap-anywhere">
+                      {title || `Collection ${id}`}
+                    </span>
+                    <span className="block text-muted">
+                      <Amount stroops={total} className="text-text" /> of{" "}
+                      <Amount stroops={target} />
+                    </span>
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
+                      <CollectionStatusPill status={status} />
+                      {status === "Open" && <>Until {formatDate(deadline)}</>}
+                    </span>
                   </span>
-                  <span className="block text-muted">
-                    <Amount stroops={total} className="text-text" /> of{" "}
-                    <Amount stroops={target} />
-                  </span>
-                  <span className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
-                    <CollectionStatusPill status={status} />
-                    {status === "Open" && <>Until {formatDate(deadline)}</>}
-                  </span>
-                </span>
-                <Icon name="next" className="mt-4 size-5 text-muted" />
-              </Link>
-            </li>
+                  <Icon name="next" className="mt-4 size-5 text-muted" />
+                </Link>
+              </li>
             );
           })}
         </ul>

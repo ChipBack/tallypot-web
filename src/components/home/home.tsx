@@ -17,7 +17,12 @@ export function Home() {
       className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-16 lg:pt-10"
     >
       <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
-        <ChipRing parts={5} filled={4} left={1} className="lit w-36 rounded-full lg:w-52" />
+        <ChipRing
+          parts={5}
+          filled={4}
+          left={1}
+          className="lit w-36 rounded-full lg:w-52"
+        />
         <div className="space-y-3">
           <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             Collect money together

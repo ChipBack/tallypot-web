@@ -86,7 +86,11 @@ function drawOn(
   return worker;
 }
 
-function send(worker: Worker, message: ToWorker, transfer: Transferable[] = []) {
+function send(
+  worker: Worker,
+  message: ToWorker,
+  transfer: Transferable[] = [],
+) {
   worker.postMessage(message, transfer);
 }
 

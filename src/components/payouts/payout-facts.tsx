@@ -6,8 +6,7 @@ import { Address } from "../ui/address";
 export const PROBLEM_TEXT: Record<SendingProblem, string> = {
   "not-enough-money":
     "Members took their share back, so there is not enough money left for it.",
-  "officer-replaced":
-    "An officer who signed it has been replaced since then.",
+  "officer-replaced": "An officer who signed it has been replaced since then.",
 };
 
 /** Who gets a payout, why, and who stands behind it. */

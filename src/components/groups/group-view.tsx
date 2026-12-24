@@ -145,7 +145,9 @@ function GroupPage({
           <GroupMembersCard {...parts} onPage={onMembersPage} />
           <ActivityCard
             groupId={data.id}
-            titles={new Map(data.collections.map(({ id, title }) => [id, title]))}
+            titles={
+              new Map(data.collections.map(({ id, title }) => [id, title]))
+            }
             viewer={viewer?.address}
           />
         </div>

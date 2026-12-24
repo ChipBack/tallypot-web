@@ -1,11 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import {
-  type CallStage,
-  type ContractCall,
-  sendCall,
-} from "@/lib/calls/send";
+import { type CallStage, type ContractCall, sendCall } from "@/lib/calls/send";
 import type { CallOutcome } from "@/lib/calls/settlement";
 import { Button } from "./ui/button";
 import { ExplorerLink } from "./ui/explorer-link";
@@ -85,7 +81,9 @@ export function ActionDialog({
     setResult(undefined);
     const outcome = await sendCall(action.call, { onStage: setStage, signal });
     const done =
-      outcome.status === "succeeded" ? await action.done(outcome.hash) : undefined;
+      outcome.status === "succeeded"
+        ? await action.done(outcome.hash)
+        : undefined;
     setResult({ outcome, done });
     void onSettled(outcome);
   }

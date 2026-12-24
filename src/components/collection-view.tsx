@@ -1,10 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import {
-  type CollectionPageData,
-  loadCollectionPage,
-} from "@/lib/collections";
+import { type CollectionPageData, loadCollectionPage } from "@/lib/collections";
 import { findLivePayout } from "@/lib/payouts/rules";
 import { type Action, ActionDialog } from "./action-dialog";
 import { CollectionHeading, CollectionSummary } from "./collection-summary";
@@ -42,7 +39,9 @@ export function CollectionView({ id }: { id: number }) {
   if (!data) {
     return error ? (
       <div className="space-y-4">
-        <h1 className="text-3xl font-semibold tracking-tight">Collection {id}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">
+          Collection {id}
+        </h1>
         <Notice tone="error">{error}</Notice>
         <Button variant="secondary" onClick={reload}>
           Try again

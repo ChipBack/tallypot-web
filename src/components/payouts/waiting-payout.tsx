@@ -15,6 +15,7 @@ import { Amount } from "../ui/amount";
 import { BigAmount } from "../ui/big-amount";
 import { Button } from "../ui/button";
 import { ChipRing } from "../ui/chip-ring";
+import { Icon } from "../ui/icon";
 import { Notice } from "../ui/notice";
 import { Countdown } from "./countdown";
 import { cancelPayoutAction, sendPayoutAction } from "./payout-actions";
@@ -133,10 +134,12 @@ function ChipBack({
   }
   if (payment.chipped_back !== null) {
     return (
-      <p className="font-medium text-success">
-        You took back{" "}
-        <Amount stroops={payment.chipped_back} />. Your money is not in this
-        payout.
+      <p className="flex gap-2 font-medium text-success">
+        <Icon name="check" className="mt-0.5 size-5" />
+        <span>
+          You took back <Amount stroops={payment.chipped_back} />. Your money is
+          not in this payout.
+        </span>
       </p>
     );
   }

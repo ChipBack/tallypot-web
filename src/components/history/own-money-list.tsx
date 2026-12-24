@@ -26,7 +26,9 @@ export function OwnMoneyList({
         const { label, sign, amount } = describeOwnMoney(event);
         const isIn = sign === "+";
         return {
-          what: titles.get(event.collectionId) || `Collection ${event.collectionId}`,
+          what:
+            titles.get(event.collectionId) ||
+            `Collection ${event.collectionId}`,
           detail: label,
           good: isIn,
           amount: hidden ? (

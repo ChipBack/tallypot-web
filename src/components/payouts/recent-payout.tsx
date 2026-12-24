@@ -19,13 +19,14 @@ export function RecentPayout({ data }: { data: CollectionPageData }) {
     <Card aria-labelledby="recent-payout" className="space-y-5">
       <div
         className={`flex items-center gap-3 -mx-5 -mt-5 rounded-t-[calc(var(--radius-card)-1px)] p-5 sm:-mx-7 sm:-mt-7 sm:p-7 ${
-          paid
-            ? "bg-success-soft text-success"
-            : "bg-danger-soft text-danger"
+          paid ? "bg-success-soft text-success" : "bg-danger-soft text-danger"
         }`}
       >
         <Icon name={paid ? "check" : "cross"} className="size-7" />
-        <h2 id="recent-payout" className="text-2xl font-semibold tracking-tight">
+        <h2
+          id="recent-payout"
+          className="text-2xl font-semibold tracking-tight"
+        >
           {paid ? "Payout sent" : "Payout failed"}
         </h2>
       </div>

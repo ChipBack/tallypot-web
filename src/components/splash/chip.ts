@@ -31,7 +31,10 @@ export interface Chip {
 
 /** Makes chips that all use the same shapes and materials. */
 export class ChipMaker {
-  private readonly body = sector(HALF_SHARE + GAP, 2 * Math.PI - HALF_SHARE - GAP);
+  private readonly body = sector(
+    HALF_SHARE + GAP,
+    2 * Math.PI - HALF_SHARE - GAP,
+  );
   private readonly share = sector(-HALF_SHARE + GAP, HALF_SHARE - GAP);
   private readonly core = new CylinderGeometry(
     INNER,

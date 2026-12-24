@@ -41,9 +41,7 @@ export function TextField({
           {hint}
         </p>
       )}
-      {error && (
-        <FieldProblem id={`${id}-error`}>{error}</FieldProblem>
-      )}
+      {error && <FieldProblem id={`${id}-error`}>{error}</FieldProblem>}
     </div>
   );
 }

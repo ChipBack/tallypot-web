@@ -29,10 +29,7 @@ export function SafetyCard() {
     );
   }
   return (
-    <Link
-      href="/alerts"
-      className={`${LOOK} transition hover:brightness-125`}
-    >
+    <Link href="/alerts" className={`${LOOK} transition hover:brightness-125`}>
       <IconTile icon="bell" tone="brand" />
       <span className="min-w-0 flex-1">
         <span className="block font-medium">Know before money leaves</span>
