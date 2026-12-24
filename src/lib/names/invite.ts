@@ -1,0 +1,64 @@
+import { config } from "../config";
+
+// The code is in the part of the link after the #, which browsers never send to a
+// server. It stays on this device, by group. A new contract starts without any.
+const KEY = `chipback:invites:${config.contractId}`;
+const PREFIX = "#invite=";
+/** An old link must not cost somebody the code that works, so we keep a few. */
+const CODES_PER_GROUP = 3;
+
+/** Used once the browser refuses to save. It lasts until the page is closed. */
+let unsaved: Record<string, unknown> | undefined;
+
+export function inviteLink(
+  origin: string,
+  groupId: number,
+  code: string | undefined,
+): string {
+  return `${origin}/groups/${groupId}${code ? PREFIX + code : ""}`;
+}
+
+/** What the end of a link says. The code is missing if the link is damaged. */
+export function readInvite(hash: string): { code?: string } | undefined {
+  if (!hash.startsWith(PREFIX)) return undefined;
+  // Chat apps can add a full stop or a bracket to a link.
+  const code = /^[\w-]{1,64}/.exec(hash.slice(PREFIX.length))?.[0];
+  return { code };
+}
+
+/** The codes this device has for a group, newest first. */
+export function savedCodes(groupId: number): string[] {
+  const codes = readAll()[groupId];
+  return Array.isArray(codes)
+    ? codes.filter((code) => typeof code === "string")
+    : [];
+}
+
+export function rememberCode(groupId: number, code: string): void {
+  save(groupId, [code, ...without(groupId, code)].slice(0, CODES_PER_GROUP));
+}
+
+export function forgetCode(groupId: number, code: string): void {
+  save(groupId, without(groupId, code));
+}
+
+const without = (groupId: number, code: string) =>
+  savedCodes(groupId).filter((other) => other !== code);
+
+function readAll(): Record<string, unknown> {
+  if (unsaved) return unsaved;
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? "null") ?? {};
+  } catch {
+    return {}; // Damaged, or the browser blocks storage.
+  }
+}
+
+function save(groupId: number, codes: string[]): void {
+  const all = { ...readAll(), [groupId]: codes };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(all));
+  } catch {
+    unsaved = all;
+  }
+}

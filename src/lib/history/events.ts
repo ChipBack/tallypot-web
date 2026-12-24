@@ -25,6 +25,8 @@ export interface HistoryEvent {
    * collection closed.
    */
   address?: string;
+  /** The officer who asked for or approved a payout, if the backend knows. */
+  by?: string;
   /** What moved, or what was left when the collection closed. */
   amount: bigint;
   /** In seconds. */
@@ -63,7 +65,7 @@ export function readPage(rows: unknown): HistoryPage {
  * than the backend's records, because those have no address or amount.
  */
 function readEvent(row: Record<string, unknown>): HistoryEvent[] {
-  const { id, collectionId, address, amount, at, txHash } = row;
+  const { id, collectionId, address, by, amount, at, txHash } = row;
   const type = TYPES.find((known) => known === row.type);
   const isClosing = type === "collection_closed";
   const time = Date.parse(String(at));
@@ -85,6 +87,7 @@ function readEvent(row: Record<string, unknown>): HistoryEvent[] {
       type,
       collectionId,
       address: typeof address === "string" ? address : undefined,
+      by: typeof by === "string" ? by : undefined,
       amount: BigInt(amount),
       at: BigInt(Math.floor(time / 1000)),
       txHash,

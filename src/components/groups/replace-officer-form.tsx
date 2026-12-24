@@ -13,7 +13,7 @@ import { Notice } from "../ui/notice";
 import { TextField } from "../ui/text-field";
 import { useAction } from "../use-action";
 import { proposeOfficerAction } from "./group-actions";
-import { RadioChoice } from "./radio-choice";
+import { Choice } from "../ui/choice";
 import { useFieldProblems } from "./use-field-problems";
 
 export function ReplaceOfficerForm({
@@ -85,11 +85,11 @@ export function ReplaceOfficerForm({
       >
         <legend className="font-semibold">Who to replace</legend>
         {replaceableOfficers(group, officer).map((address) => (
-          <RadioChoice key={address} name="old" value={address}>
+          <Choice key={address} type="radio" name="old" value={address}>
             <span className="text-sm">
               <Address address={address} viewer={officer} />
             </span>
-          </RadioChoice>
+          </Choice>
         ))}
         {problems.old && (
           <FieldProblem id="old-error">{problems.old}</FieldProblem>

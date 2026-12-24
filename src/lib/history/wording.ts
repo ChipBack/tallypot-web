@@ -23,18 +23,42 @@ export function describeOwnMoney({ type, amount }: HistoryEvent) {
   return { ...own, amount: own.sign + formatXlm(amount) };
 }
 
-/** The words before and after the address, if there is one, for everyone in the group. */
-export const ACTIVITY: Record<
+/** The words around the address, if there is one, for everyone in the group. */
+const ACTIVITY: Record<
   HistoryEvent["type"],
-  { before?: string; after?: string }
+  {
+    before?: string;
+    after?: string;
+    /** Instead of `before`, after the officer who did it. */
+    officer?: string;
+  }
 > = {
   paid: { after: "paid in" },
   refunded: { after: "got a refund" },
   chipped_back: { after: "chipped back" },
-  payout_requested: { before: "An officer asked for a payout to" },
-  payout_approved: { before: "A payout was approved for" },
+  payout_requested: {
+    before: "An officer asked for a payout to",
+    officer: "asked for a payout to",
+  },
+  payout_approved: {
+    before: "A payout was approved for",
+    officer: "approved a payout to",
+  },
   payout_executed: { before: "A payout was sent to" },
   payout_failed: { before: "A payout failed for" },
   payout_cancelled: { before: "A payout was cancelled for" },
   collection_closed: { before: "The collection closed. Left to give back:" },
 };
+
+/** An event in words. With `by`, the sentence starts with that officer. */
+export function describeActivity({
+  type,
+  by,
+}: Pick<HistoryEvent, "type" | "by">): {
+  by?: string;
+  before?: string;
+  after?: string;
+} {
+  const { before, after, officer } = ACTIVITY[type];
+  return by && officer ? { by, before: officer, after } : { before, after };
+}

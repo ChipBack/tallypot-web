@@ -7,6 +7,9 @@ import { proposalState } from "@/lib/groups/proposals";
 import { rememberGroup } from "@/lib/groups/recent";
 import { type Action, ActionDialog } from "../action-dialog";
 import { ActivityCard } from "../history/activity-card";
+import { NamesNote } from "../names/names-note";
+import { NamesProvider, useNames } from "../names/names-provider";
+import { YourName } from "../names/your-name";
 import { Button } from "../ui/button";
 import { Loading } from "../ui/loading";
 import { Notice } from "../ui/notice";
@@ -22,7 +25,7 @@ import { ProposalCard } from "./proposal-card";
 const REFRESH_MS = 15_000;
 
 /** Which form is open. Only one at a time, to keep the page calm. */
-export type GroupForm = "members" | "collection" | "officer";
+export type GroupForm = "members" | "collection" | "officer" | "name";
 
 /** What every part of the group page gets. */
 export interface GroupPartProps {
@@ -65,14 +68,16 @@ export function GroupView({ id }: { id: number }) {
   // After signing in or out, the last data is still about someone else.
   const isCurrent = data.viewer?.address === viewer;
   return (
-    <GroupPage
-      key={viewer}
-      data={isCurrent ? data : { ...data, viewer: undefined }}
-      signedIn={viewer !== undefined}
-      stale={error !== undefined}
-      reload={reload}
-      onMembersPage={setMembersPage}
-    />
+    <NamesProvider key={id} groupId={id}>
+      <GroupPage
+        key={viewer}
+        data={isCurrent ? data : { ...data, viewer: undefined }}
+        signedIn={viewer !== undefined}
+        stale={error !== undefined}
+        reload={reload}
+        onMembersPage={setMembersPage}
+      />
+    </NamesProvider>
   );
 }
 
@@ -91,6 +96,7 @@ function GroupPage({
 }) {
   const [action, setAction] = useState<Action>();
   const [form, setForm] = useState<GroupForm>();
+  const { code } = useNames();
   const { group, proposals, viewer, ledgerTime } = data;
   const parts: GroupPartProps = {
     data,
@@ -113,6 +119,7 @@ function GroupPage({
         <h1 className="text-3xl font-semibold tracking-tight text-balance wrap-anywhere sm:text-4xl">
           {group.name || "Group without a name"}
         </h1>
+        <NamesNote />
       </div>
       {stale && (
         <Notice tone="warning">
@@ -135,9 +142,17 @@ function GroupPage({
               />
             ))}
           {!belongs && (!signedIn || viewer) && (
-            <JoinCard address={viewer?.address} />
+            <JoinCard groupId={data.id} address={viewer?.address} />
           )}
           <CollectionsCard {...parts} />
+          {belongs && code && (
+            <YourName
+              groupId={data.id}
+              code={code}
+              address={viewer.address}
+              belongs
+            />
+          )}
           {belongs && <InviteCard data={data} />}
         </div>
         <div className="space-y-6">

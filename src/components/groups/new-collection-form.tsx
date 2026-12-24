@@ -20,7 +20,7 @@ import { TextField } from "../ui/text-field";
 import { useAction } from "../use-action";
 import { useLoad } from "../use-load";
 import { openCollectionAction } from "./group-actions";
-import { RadioChoice } from "./radio-choice";
+import { Choice } from "../ui/choice";
 import { useFieldProblems } from "./use-field-problems";
 
 export function NewCollectionForm({
@@ -150,7 +150,8 @@ function WaitField({ shortest }: { shortest: number }) {
         share back. You cannot change it later.
       </p>
       {choices.map((seconds) => (
-        <RadioChoice
+        <Choice
+          type="radio"
           key={seconds}
           name="notice"
           value={seconds}
@@ -166,7 +167,7 @@ function WaitField({ shortest }: { shortest: number }) {
           ) : (
             formatDuration(seconds)
           )}
-        </RadioChoice>
+        </Choice>
       ))}
     </fieldset>
   );

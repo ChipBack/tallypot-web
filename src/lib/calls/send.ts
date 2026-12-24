@@ -10,7 +10,7 @@ import { type CallOutcome, settleCall } from "./settlement";
 import { isSignatureUsed } from "./signature";
 
 /** How long a signature is valid: about 5 minutes. */
-const CALL_LEDGERS = 60;
+export const CALL_LEDGERS = 60;
 const CHECK_INTERVAL_MS = 2_000;
 const RELAY_TIMEOUT_MS = 60_000;
 
@@ -99,7 +99,8 @@ export function simulationErrorCode({
   return code;
 }
 
-function readOperation({ built }: Transaction): {
+/** The call itself, and its signatures if it has been signed. */
+export function readOperation({ built }: Transaction): {
   func: xdr.HostFunction;
   auth: xdr.SorobanAuthorizationEntry[];
 } {

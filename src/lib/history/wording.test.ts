@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HistoryEvent } from "./events";
-import { describeOwnMoney, isOwnMoney } from "./wording";
+import { describeActivity, describeOwnMoney, isOwnMoney } from "./wording";
 
 const event = (type: HistoryEvent["type"]): HistoryEvent => ({
   id: "1",
@@ -35,5 +35,25 @@ describe("own money", () => {
 
   it("leaves out other people's money", () => {
     expect(isOwnMoney(event("paid"), "CBEN")).toBe(false);
+  });
+});
+
+describe("activity", () => {
+  it("starts with the officer who asked or approved", () => {
+    expect(describeActivity({ type: "payout_requested", by: "CBEN" })).toEqual({
+      by: "CBEN",
+      before: "asked for a payout to",
+    });
+    expect(describeActivity({ type: "payout_approved", by: "CBEN" })).toEqual({
+      by: "CBEN",
+      before: "approved a payout to",
+    });
+  });
+
+  it("does without the officer when the backend does not know", () => {
+    expect(describeActivity({ type: "payout_requested" })).toEqual({
+      before: "An officer asked for a payout to",
+    });
+    expect(describeActivity({ type: "paid" })).toEqual({ after: "paid in" });
   });
 });

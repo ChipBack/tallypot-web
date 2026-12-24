@@ -32,6 +32,19 @@ export class Person {
     device: Browser | BrowserContext,
     name: string,
   ): Promise<Person> {
+    const person = await Person.arrive(device, name);
+    await person.click("Create a wallet");
+    person.address = await person.readAddress();
+    console.log(`${name} created wallet ${person.address}`);
+    return person;
+  }
+
+  /** Opens a link on a new device, or a given one, without a wallet. */
+  static async arrive(
+    device: Browser | BrowserContext,
+    name: string,
+    path = "/",
+  ): Promise<Person> {
     const context =
       "newContext" in device
         ? await device.newContext({ viewport: PHONE })
@@ -39,22 +52,15 @@ export class Person {
     const page = await context.newPage();
     page.setDefaultTimeout(90_000);
     const person = new Person(name, page, await PasskeyDevice.add(page));
-    await page.goto(WEB_URL);
-    await page.getByRole("button", { name: "Create a wallet" }).click();
-    person.address = await person.readAddress();
-    console.log(`${name} created wallet ${person.address}`);
+    await page.goto(WEB_URL + path);
     return person;
   }
 
   /** Opens the app in a new browser that has the same passkey and nothing else. */
   async onNewDevice(browser: Browser): Promise<Person> {
-    const context = await browser.newContext({ viewport: PHONE });
-    const page = await context.newPage();
-    page.setDefaultTimeout(90_000);
-    const passkeys = await PasskeyDevice.add(page);
-    await passkeys.copyFrom(this.passkeys);
-    await page.goto(WEB_URL);
-    return new Person(this.name, page, passkeys);
+    const person = await Person.arrive(browser, this.name);
+    await person.passkeys.copyFrom(this.passkeys);
+    return person;
   }
 
   async readAddress(): Promise<string> {

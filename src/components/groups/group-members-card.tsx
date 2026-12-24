@@ -1,4 +1,7 @@
 import { MembersPager } from "../members-pager";
+import { JoinedPeople } from "../names/joined-people";
+import { useNames } from "../names/names-provider";
+import { RemoveNameForm } from "../names/remove-name-form";
 import { Address } from "../ui/address";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
@@ -14,6 +17,7 @@ export function GroupMembersCard({
   onPage,
 }: GroupPartProps & { onPage: (page: number) => void }) {
   const { group, members, officersNotMembers, membersPage, viewer } = data;
+  const { names } = useNames();
 
   return (
     <Card aria-labelledby="members" className="space-y-4">
@@ -48,6 +52,13 @@ export function GroupMembersCard({
           </Button>
         </div>
       )}
+      {viewer?.isOfficer && (
+        <JoinedPeople
+          data={data}
+          officer={viewer.address}
+          onAction={onAction}
+        />
+      )}
       {viewer?.isOfficer &&
         (form === "members" ? (
           <AddMembersForm
@@ -80,6 +91,25 @@ export function GroupMembersCard({
         count={group.member_count}
         onPage={onPage}
       />
+      {viewer?.isOfficer &&
+        (form === "name" ? (
+          <RemoveNameForm
+            groupId={data.id}
+            officer={viewer.address}
+            onClose={() => onForm(undefined)}
+          />
+        ) : (
+          names &&
+          names.size > 0 && (
+            <Button
+              variant="secondary"
+              className="w-full"
+              onClick={() => onForm("name")}
+            >
+              Remove a name
+            </Button>
+          )
+        ))}
     </Card>
   );
 }

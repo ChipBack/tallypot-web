@@ -9,6 +9,8 @@ import { StoppedPayout } from "./closed/stopped-payout";
 import { CollectionHeading, CollectionSummary } from "./collection-summary";
 import { ActivityCard } from "./history/activity-card";
 import { MembersPanel } from "./members-panel";
+import { NamesNote } from "./names/names-note";
+import { NamesProvider } from "./names/names-provider";
 import { OfficersPanel } from "./officers-panel";
 import { PayoutsPanel } from "./payouts/payouts-panel";
 import { RecentPayout } from "./payouts/recent-payout";
@@ -56,13 +58,18 @@ export function CollectionView({ id }: { id: number }) {
   // After signing in or out, the last data is still about someone else.
   const isCurrent = data.viewer?.address === viewer;
   return (
-    <CollectionPage
-      data={isCurrent ? data : { ...data, viewer: undefined }}
-      signedIn={viewer !== undefined}
-      stale={error !== undefined}
-      reload={reload}
-      onMembersPage={setMembersPage}
-    />
+    <NamesProvider
+      key={data.collection.group_id}
+      groupId={data.collection.group_id}
+    >
+      <CollectionPage
+        data={isCurrent ? data : { ...data, viewer: undefined }}
+        signedIn={viewer !== undefined}
+        stale={error !== undefined}
+        reload={reload}
+        onMembersPage={setMembersPage}
+      />
+    </NamesProvider>
   );
 }
 
@@ -84,7 +91,10 @@ function CollectionPage({
 
   return (
     <div data-wide className="space-y-6">
-      <CollectionHeading data={data} />
+      <div className="space-y-2">
+        <CollectionHeading data={data} />
+        <NamesNote />
+      </div>
       {stale && (
         <Notice tone="warning">
           We cannot reach the network right now, so this page may be out of

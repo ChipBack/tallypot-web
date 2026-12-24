@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { recentGroups, rememberGroup } from "./recent";
 
 function memoryStore(value: string | null = null) {
@@ -37,5 +37,16 @@ describe("recentGroups", () => {
     };
     expect(recentGroups(blocked)).toEqual([]);
     expect(() => rememberGroup(1, blocked)).not.toThrow();
+  });
+
+  it("survives a browser that does not even let us look at the store", () => {
+    vi.stubGlobal("window", {
+      get localStorage() {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    });
+    expect(recentGroups()).toEqual([]);
+    expect(() => rememberGroup(1)).not.toThrow();
+    vi.unstubAllGlobals();
   });
 });
