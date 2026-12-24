@@ -1,10 +1,10 @@
+import { WAKE_TIMEOUT_MS } from "../backend";
 import { UserError } from "../errors";
 import {
   addDevice,
   fetchAlertsKey,
   RefusedError,
   removeDevice,
-  WAKE_TIMEOUT_MS,
 } from "./backend";
 import { forgetAlerts, saveAlerts, savedAlerts } from "./saved";
 import { currentSubscription } from "./status";

@@ -1,8 +1,6 @@
+import { WAKE_TIMEOUT_MS } from "../backend";
 import { config } from "../config";
 import { UserError } from "../errors";
-
-/** A free host stops the backend when idle and needs about a minute to wake it. */
-export const WAKE_TIMEOUT_MS = 75_000;
 
 const UNAVAILABLE =
   "We cannot reach our alerts service right now, so alerts could not be turned on. Try again in a few minutes.";
