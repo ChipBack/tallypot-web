@@ -82,9 +82,10 @@ coming back to that page after 5 minutes away. A tap or any key skips it. The ap
 
 - `src/components/splash/gate.ts` decides before the first paint. There is no splash for
   links to other pages, where time can matter, or for people who prefer less motion
-- three.js draws it in a worker, so slow graphics cannot hold up the app. It is a separate
-  download, and only when the splash shows
-- If the scene is not ready 4 seconds after the splash appears, `src/app/splash.css` shows a
+- three.js draws it in a worker, so slow graphics cannot hold up the app.
+  `scripts/build-splash.ts` bundles the splash on its own, so it loads beside the app and
+  not after it. three.js is only downloaded when the splash shows
+- If the scene is not ready 5 seconds after the splash appears, `src/app/splash.css` shows a
   still instead. A browser without WebGL there gets it right away
 
 ## History
