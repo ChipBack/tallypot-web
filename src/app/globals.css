@@ -3,6 +3,9 @@
 
 /* The look of the app lives here. Screens use these names, never raw colours. */
 @theme {
+  /* Stops growing with the text on a narrow screen, so that large text keeps its room. */
+  --spacing: min(0.25rem, 1.25vw);
+
   --color-background: #070405;
   /* Cards run from `surface-top` down to `surface`, like light on dark glass. */
   --color-surface: #141011;
@@ -13,7 +16,7 @@
   --color-text: #faf7f7;
   --color-muted: #aca3a5;
   /* Only for large text that repeats or refines something, such as decimals. */
-  --color-faint: #7f7678;
+  --color-faint: #8d8486;
   --color-border: #ffffff1c;
   /* Edges of fields, which need more contrast. */
   --color-control: #877d80;

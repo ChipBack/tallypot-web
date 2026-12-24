@@ -20,7 +20,7 @@ export function SiteHeader() {
       <div className="grid min-h-16 grid-cols-[1fr_auto_1fr] items-center gap-2">
         <Link
           href="/"
-          className="order-2 flex min-h-11 items-center font-wordmark text-xl font-semibold lg:order-none lg:justify-self-start lg:text-2xl"
+          className="order-2 flex min-h-11 items-center font-wordmark text-[min(1.25rem,7vw)] font-semibold lg:order-none lg:justify-self-start lg:text-2xl"
         >
           ChipBack
         </Link>

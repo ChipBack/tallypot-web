@@ -19,7 +19,7 @@ export function QuickActions({
     <section aria-label="Quick actions">
       <Link
         href="/address"
-        className="glass-lit mx-3 -mb-5 flex min-h-16 items-center gap-2 rounded-t-card px-5 pb-5 transition hover:brightness-125"
+        className="glass-lit mx-3 -mb-5 flex min-h-16 flex-wrap items-center gap-x-2 rounded-t-card px-5 pt-1 pb-6 transition hover:brightness-125"
       >
         <span className="font-medium">My address</span>
         <Icon name="next" className="size-4 text-muted" />
