@@ -6,6 +6,7 @@ import { type GroupPageData, loadGroupPage } from "@/lib/groups/group-page";
 import { proposalState } from "@/lib/groups/proposals";
 import { rememberGroup } from "@/lib/groups/recent";
 import { type Action, ActionDialog } from "../action-dialog";
+import { ActivityCard } from "../history/activity-card";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/notice";
 import { useLoad } from "../use-load";
@@ -141,6 +142,11 @@ function GroupPage({
         <div className="space-y-6">
           <GroupOfficersCard {...parts} />
           <GroupMembersCard {...parts} onPage={onMembersPage} />
+          <ActivityCard
+            groupId={data.id}
+            titles={new Map(data.collections.map(({ id, title }) => [id, title]))}
+            viewer={viewer?.address}
+          />
         </div>
       </div>
       {action && (

@@ -8,6 +8,7 @@ import {
 import { findLivePayout } from "@/lib/payouts/rules";
 import { type Action, ActionDialog } from "./action-dialog";
 import { CollectionHeading, CollectionSummary } from "./collection-summary";
+import { ActivityCard } from "./history/activity-card";
 import { MembersPanel } from "./members-panel";
 import { OfficersPanel } from "./officers-panel";
 import { PayoutsPanel } from "./payouts/payouts-panel";
@@ -120,6 +121,11 @@ function CollectionPage({
             data={data}
             onAction={setAction}
             onPage={onMembersPage}
+          />
+          <ActivityCard
+            groupId={data.collection.group_id}
+            collectionId={data.collection.id}
+            viewer={data.viewer?.address}
           />
         </div>
       </div>

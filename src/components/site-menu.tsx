@@ -11,6 +11,7 @@ import { useWallet } from "./wallet-provider";
 const LINKS = [
   { href: "/", label: "My wallet" },
   { href: "/groups", label: "My groups" },
+  { href: "/history", label: "History" },
   { href: "/send", label: "Send money" },
   { href: "/address", label: "My address" },
   { href: "/alerts", label: "Alerts" },
