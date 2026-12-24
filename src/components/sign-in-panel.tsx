@@ -4,6 +4,7 @@ import { useState } from "react";
 import { StillOnNotice } from "./alerts/still-on-notice";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
+import { Loading } from "./ui/loading";
 import { Notice } from "./ui/notice";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet-provider";
@@ -15,7 +16,7 @@ export function SignInPanel() {
   const [creating, setCreating] = useState(false);
 
   if (wallet.status === "loading") {
-    return <Notice tone="info">Looking for your wallet…</Notice>;
+    return <Loading>Looking for your wallet…</Loading>;
   }
   if (wallet.status === "unsupported") {
     return (

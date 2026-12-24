@@ -18,7 +18,7 @@ export function GroupMembersCard({
   return (
     <Card aria-labelledby="members" className="space-y-4">
       <div>
-        <h2 id="members" className="text-xl font-bold tracking-tight">
+        <h2 id="members" className="text-lg font-medium">
           Members
         </h2>
         <p className="text-muted">

@@ -1,11 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import {
-  type CallStage,
-  type ContractCall,
-  sendCall,
-} from "@/lib/calls/send";
+import { type CallStage, type ContractCall, sendCall } from "@/lib/calls/send";
 import type { CallOutcome } from "@/lib/calls/settlement";
 import { Button } from "./ui/button";
 import { ExplorerLink } from "./ui/explorer-link";
@@ -16,6 +12,8 @@ import { useAction } from "./use-action";
 export interface ActionResult {
   tone: "success" | "warning";
   message: ReactNode;
+  /** Something to show above the message, for the moments that matter most. */
+  picture?: ReactNode;
 }
 
 /** Something the person can do that sends a contract call. */
@@ -83,7 +81,9 @@ export function ActionDialog({
     setResult(undefined);
     const outcome = await sendCall(action.call, { onStage: setStage, signal });
     const done =
-      outcome.status === "succeeded" ? await action.done(outcome.hash) : undefined;
+      outcome.status === "succeeded"
+        ? await action.done(outcome.hash)
+        : undefined;
     setResult({ outcome, done });
     void onSettled(outcome);
   }
@@ -100,16 +100,19 @@ export function ActionDialog({
         event.preventDefault();
         if (!pending) onClose();
       }}
-      className="mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-card bg-surface p-5 text-text outline-none backdrop:bg-text/60 sm:mb-auto sm:rounded-card sm:p-7"
+      className="glass mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-text outline-none backdrop:bg-scrim motion-safe:animate-rise sm:mb-auto sm:rounded-card sm:p-7"
     >
       <div className="space-y-5">
-        <h2 id={titleId} className="text-2xl font-bold tracking-tight">
+        <h2 id={titleId} className="text-2xl font-semibold tracking-tight">
           {action.title}
         </h2>
         {!finished && action.review}
 
         {pending && <Notice tone="info">{STAGE_TEXT[stage]}</Notice>}
         {!pending && error && <Notice tone="error">{error}</Notice>}
+        {result?.done?.picture && (
+          <div className="flex justify-center">{result.done.picture}</div>
+        )}
         {result?.done && (
           <Notice tone={result.done.tone}>{result.done.message}</Notice>
         )}

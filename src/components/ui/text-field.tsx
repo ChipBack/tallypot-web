@@ -1,4 +1,5 @@
 import { type ComponentProps, type ReactNode, useId } from "react";
+import { FieldProblem } from "./field-problem";
 
 type TextFieldProps = ComponentProps<"input"> & {
   label: string;
@@ -32,7 +33,7 @@ export function TextField({
         autoComplete="off"
         aria-invalid={error !== undefined}
         aria-describedby={described || undefined}
-        className={`min-h-12 w-full min-w-0 rounded-control border bg-surface px-4 py-2 text-lg ${error ? "border-danger" : "border-control"} ${className}`}
+        className={`min-h-12 w-full min-w-0 rounded-control border bg-background px-4 py-2 text-lg ${error ? "border-2 border-danger" : "border-control"} ${className}`}
         {...props}
       />
       {hint && (
@@ -40,11 +41,7 @@ export function TextField({
           {hint}
         </p>
       )}
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-danger">
-          {error}
-        </p>
-      )}
+      {error && <FieldProblem id={`${id}-error`}>{error}</FieldProblem>}
     </div>
   );
 }

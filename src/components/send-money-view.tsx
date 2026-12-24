@@ -5,6 +5,7 @@ import { getBalance } from "@/lib/stellar";
 import { SendMoneyForm } from "./send-money-form";
 import { SignedInPage } from "./signed-in-page";
 import { Button } from "./ui/button";
+import { Loading } from "./ui/loading";
 import { Notice } from "./ui/notice";
 import { useLoad } from "./use-load";
 
@@ -32,6 +33,6 @@ function SendMoney({ address }: { address: string }) {
       </Button>
     </>
   ) : (
-    <Notice tone="info">Loading your balance…</Notice>
+    <Loading>Loading your balance…</Loading>
   );
 }

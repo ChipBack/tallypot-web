@@ -34,7 +34,7 @@ export function ActivityCard(props: ActivityProps) {
   return (
     <Card aria-labelledby="activity" className="space-y-4">
       <div>
-        <h2 id="activity" className="text-xl font-bold tracking-tight">
+        <h2 id="activity" className="text-lg font-medium">
           Activity
         </h2>
         <p className="text-muted">Payments, refunds and payouts so far</p>
@@ -80,8 +80,8 @@ function Activity({ groupId, collectionId, titles, viewer }: ActivityProps) {
       {data && (
         <HistoryList
           events={data.events.slice(0, shown)}
-          titles={titles}
-          describe={({ type, address, amount }) => {
+          linked={titles !== undefined}
+          describe={({ type, address, amount, collectionId }) => {
             const { before, after } = ACTIVITY[type];
             return {
               what: (
@@ -93,6 +93,9 @@ function Activity({ groupId, collectionId, titles, viewer }: ActivityProps) {
                   {after}
                 </>
               ),
+              detail:
+                titles &&
+                (titles.get(collectionId) || `Collection ${collectionId}`),
               amount: <Amount stroops={amount} />,
             };
           }}

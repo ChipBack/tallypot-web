@@ -128,23 +128,15 @@ try {
 
   console.log("\nA refund after a missed target");
   await mia.openCollection(missed);
-  await mia.page.getByRole("button", { name: "Get my refund" }).waitFor();
-  await mia.screenshot("12-missed-target");
-  await mia.expectChange(SHARE, async () => {
-    // Max starts it, but the money goes to Mia, who paid.
-    await max.openCollection(missed);
-    await max.click("Refund 5 XLM");
-    await max.confirm("Refund 5 XLM", "went back to the person who paid");
-  });
-  await max.closeDialog();
-  await max.sees("Refunded");
-  await max.screenshot("13-refunded");
+  // The backend sends it, usually before anybody could press the button.
+  await mia.sees("You were refunded 5 XLM");
+  await mia.screenshot("13-refunded");
 
   console.log("\nSending money out");
   const before = await balanceOf(officer);
   await mia.openWallet();
   await mia.screenshot("14-wallet");
-  await mia.click("Menu");
+  await mia.openMenu();
   await mia.screenshot("15-menu");
   await mia.page.getByRole("link", { name: "Send money" }).click();
   await mia.page.getByLabel("Send to").fill(officer);
@@ -159,7 +151,7 @@ try {
   await mia.closeDialog();
   assert.equal((await balanceOf(officer)) - before, (725n * XLM) / 100n);
 
-  await mia.click("Menu");
+  await mia.openMenu();
   await mia.click("Sign out");
   await mia.click("Sign in");
   assert.equal(await mia.readAddress(), mia.address);

@@ -12,6 +12,9 @@ import { OpenByNumberForm } from "../open-by-number-form";
 import { SignInPanel } from "../sign-in-panel";
 import { Button, ButtonLink } from "../ui/button";
 import { Card } from "../ui/card";
+import { Icon } from "../ui/icon";
+import { IconTile } from "../ui/icon-tile";
+import { Loading } from "../ui/loading";
 import { Notice } from "../ui/notice";
 import { Pill } from "../ui/pill";
 import { useLoad } from "../use-load";
@@ -23,7 +26,7 @@ export function MyGroupsView() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">My groups</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">My groups</h1>
       {!address && <SignInPanel />}
       {wallet.status !== "loading" && (
         <GroupLists key={address} address={address} />
@@ -53,7 +56,7 @@ function GroupLists({ address }: { address: string | undefined }) {
           </Button>
         </div>
       )}
-      {!data && !error && <Notice tone="info">Loading your groups…</Notice>}
+      {!data && !error && <Loading>Loading your groups…</Loading>}
       {data && address && <Mine groups={data} reload={reload} />}
       {data && data.others.length > 0 && (
         <GroupList title="Opened in this browser" groups={data.others} />
@@ -109,35 +112,39 @@ function GroupList({
 }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="px-1 text-lg font-medium">{title}</h2>
       <ul className="space-y-3">
         {groups.map(({ id, name, memberCount, isOfficer, isMember }) => (
           <li key={id}>
             <Link
               href={`/groups/${id}`}
-              className="block space-y-2 rounded-card border border-border bg-surface p-5 hover:border-control"
+              className="glass flex items-center gap-4 rounded-card p-5 transition hover:brightness-125"
             >
-              <span className="block text-xl font-bold tracking-tight wrap-anywhere">
-                {name || "Group without a name"}
-              </span>
-              <span className="block text-muted">
-                Group {id}, {memberCount}{" "}
-                {memberCount === 1 ? "member" : "members"}
-              </span>
-              {(isOfficer || isMember) && (
-                <span className="flex flex-wrap gap-2">
-                  {isOfficer && (
-                    <Pill tone="good" icon="★">
-                      You are an officer
-                    </Pill>
-                  )}
-                  {isMember && (
-                    <Pill tone="neutral" icon="✓">
-                      You are a member
-                    </Pill>
-                  )}
+              <IconTile icon="groups" tone="brand" />
+              <span className="min-w-0 flex-1 space-y-2">
+                <span className="block text-lg leading-tight font-medium wrap-anywhere">
+                  {name || "Group without a name"}
                 </span>
-              )}
+                <span className="block text-sm text-muted">
+                  Group {id}, {memberCount}{" "}
+                  {memberCount === 1 ? "member" : "members"}
+                </span>
+                {(isOfficer || isMember) && (
+                  <span className="flex flex-wrap gap-2">
+                    {isOfficer && (
+                      <Pill tone="good" icon="★">
+                        You are an officer
+                      </Pill>
+                    )}
+                    {isMember && (
+                      <Pill tone="neutral" icon="✓">
+                        You are a member
+                      </Pill>
+                    )}
+                  </span>
+                )}
+              </span>
+              <Icon name="next" className="size-5 text-muted" />
             </Link>
           </li>
         ))}

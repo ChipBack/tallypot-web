@@ -2,10 +2,9 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 
 const VARIANTS = {
-  primary:
-    "bg-primary text-on-primary hover:bg-primary-hover disabled:hover:bg-primary",
+  primary: "action not-disabled:hover:brightness-110",
   secondary:
-    "border border-control bg-surface text-text hover:bg-background disabled:hover:bg-surface",
+    "border border-border bg-raised text-text not-disabled:hover:bg-raised-hover",
 };
 
 interface Variant {
@@ -13,7 +12,7 @@ interface Variant {
 }
 
 const look = (variant: keyof typeof VARIANTS) =>
-  `min-h-12 cursor-pointer rounded-control px-5 py-3 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]}`;
+  `min-h-12 cursor-pointer rounded-full px-5 py-3 text-base font-semibold transition active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transform-none ${VARIANTS[variant]}`;
 
 export function Button({
   variant = "primary",

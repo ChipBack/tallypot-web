@@ -12,7 +12,7 @@ export function AlertsView() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">Alerts</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Alerts</h1>
       <Card aria-label="Alerts on this device" className="space-y-5">
         <p className="text-lg text-pretty">
           Know when money you paid in is about to leave, so you have time to

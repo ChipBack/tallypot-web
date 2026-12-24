@@ -142,7 +142,7 @@ function WaitField({ shortest }: { shortest: number }) {
   const { choices, initial } = waitChoices(shortest);
 
   return (
-    <fieldset aria-describedby={hint} className="space-y-3">
+    <fieldset aria-describedby={hint} className="min-w-0 space-y-3">
       <legend className="font-semibold">How long payouts must wait</legend>
       <p id={hint} className="text-sm text-pretty text-muted">
         After two officers approve a payout, the money stays put for this long.

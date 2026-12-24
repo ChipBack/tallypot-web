@@ -3,8 +3,12 @@
 import { useEffect, useState } from "react";
 import { estimateLedgerTime } from "@/lib/ledger-clock";
 import { formatCountdown } from "@/lib/time";
+import { ChipRing } from "../ui/chip-ring";
+import { Icon } from "../ui/icon";
 
-/** Time left until `until`, with a bar that empties over `total` seconds. */
+const PARTS = 24;
+
+/** Time left until `until`, with a ring that empties over `total` seconds. */
 export function Countdown({ until, total }: { until: number; total: number }) {
   const [now, setNow] = useState(estimateLedgerTime);
 
@@ -14,23 +18,25 @@ export function Countdown({ until, total }: { until: number; total: number }) {
   }, []);
 
   const left = Math.max(0, until - now);
+  const text = formatCountdown(left);
   return (
-    <div className="space-y-3">
+    <div className="flex items-center gap-5">
+      <ChipRing
+        parts={PARTS}
+        filled={Math.min(PARTS, Math.ceil((left / total) * PARTS))}
+        tone="waiting"
+        className="w-20 shrink-0 sm:w-24"
+      >
+        <Icon name="clock" className="size-7" />
+      </ChipRing>
       <p
         role="timer"
-        className="text-6xl font-bold tracking-tight tabular-nums sm:text-7xl"
+        className={`min-w-0 font-semibold tracking-tight tabular-nums ${
+          text.length > 7 ? "text-3xl sm:text-4xl" : "text-6xl sm:text-7xl"
+        }`}
       >
-        {formatCountdown(left)}
+        {text}
       </p>
-      <div
-        aria-hidden="true"
-        className="h-2 overflow-hidden rounded-full bg-warning/20"
-      >
-        <div
-          className="h-full rounded-full bg-warning motion-safe:transition-[width] motion-safe:duration-1000 motion-safe:ease-linear"
-          style={{ width: `${Math.min(100, (left / total) * 100)}%` }}
-        />
-      </div>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import type { PayoutDetails } from "@/lib/payouts/payouts";
 import { failureReason, payoutPhase } from "@/lib/payouts/rules";
 import { Amount } from "../ui/amount";
 import { Card } from "../ui/card";
+import { Icon } from "../ui/icon";
 import { PayoutFacts, PROBLEM_TEXT } from "./payout-facts";
 
 const RECENT_SECONDS = 86_400;
@@ -17,14 +18,15 @@ export function RecentPayout({ data }: { data: CollectionPageData }) {
   return (
     <Card aria-labelledby="recent-payout" className="space-y-5">
       <div
-        className={`-mx-5 -mt-5 rounded-t-[calc(var(--radius-card)-1px)] p-5 sm:-mx-7 sm:-mt-7 sm:p-7 ${
-          paid
-            ? "bg-primary-soft text-primary-hover"
-            : "bg-danger-soft text-danger"
+        className={`flex items-center gap-3 -mx-5 -mt-5 rounded-t-[calc(var(--radius-card)-1px)] p-5 sm:-mx-7 sm:-mt-7 sm:p-7 ${
+          paid ? "bg-success-soft text-success" : "bg-danger-soft text-danger"
         }`}
       >
-        <h2 id="recent-payout" className="text-2xl font-bold tracking-tight">
-          <span aria-hidden="true">{paid ? "✓ " : "✕ "}</span>
+        <Icon name={paid ? "check" : "cross"} className="size-7" />
+        <h2
+          id="recent-payout"
+          className="text-2xl font-semibold tracking-tight"
+        >
           {paid ? "Payout sent" : "Payout failed"}
         </h2>
       </div>

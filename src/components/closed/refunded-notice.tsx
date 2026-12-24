@@ -22,7 +22,6 @@ export function RefundedNotice({ collection, member }: RefundProps) {
   return (
     <Notice tone="success">
       <p className="text-lg font-semibold">
-        <span aria-hidden="true">✓ </span>
         {amount === undefined ? (
           <RefundFromHistory collection={collection} member={member} />
         ) : (

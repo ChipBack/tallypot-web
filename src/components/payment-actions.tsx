@@ -15,6 +15,7 @@ import { formatDuration } from "@/lib/time";
 import type { Action } from "./action-dialog";
 import { Address } from "./ui/address";
 import { Amount } from "./ui/amount";
+import { MovingShare } from "./ui/moving-share";
 import { Points } from "./ui/points";
 
 export function payAction(
@@ -56,6 +57,7 @@ export function payAction(
     call: pay(viewer, id),
     done: () => ({
       tone: "success",
+      picture: <MovingShare to="chip" />,
       message: (
         <>
           You have paid <Amount stroops={amount} />. We covered the network fee.
@@ -90,6 +92,7 @@ export function refundAction(
     call: refund(collection, member),
     done: () => ({
       tone: "success",
+      picture: <MovingShare to="owner" />,
       message: (
         <>
           {/* Another refund could land first and change how it rounds. */}
@@ -155,6 +158,7 @@ export function chipBackAction(
       );
       return {
         tone: "success",
+        picture: <MovingShare to="owner" />,
         message: (
           <>
             {received === undefined ? (

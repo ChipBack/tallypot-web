@@ -8,6 +8,7 @@ import { proposalState, replaceableOfficers } from "@/lib/groups/proposals";
 import type { Action } from "../action-dialog";
 import { Address } from "../ui/address";
 import { Button } from "../ui/button";
+import { FieldProblem } from "../ui/field-problem";
 import { Notice } from "../ui/notice";
 import { TextField } from "../ui/text-field";
 import { useAction } from "../use-action";
@@ -91,9 +92,7 @@ export function ReplaceOfficerForm({
           </RadioChoice>
         ))}
         {problems.old && (
-          <p id="old-error" role="alert" className="text-danger">
-            {problems.old}
-          </p>
+          <FieldProblem id="old-error">{problems.old}</FieldProblem>
         )}
       </fieldset>
       <TextField

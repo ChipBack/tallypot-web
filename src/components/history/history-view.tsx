@@ -2,13 +2,12 @@
 
 import { useCallback, useState } from "react";
 import { loadMyHistory } from "@/lib/history/my-history";
-import { describeOwnMoney } from "@/lib/history/wording";
 import { SignedInPage } from "../signed-in-page";
 import { Card } from "../ui/card";
 import { useLoad } from "../use-load";
 import { useRefresh } from "../use-refresh";
-import { HistoryList } from "./history-list";
 import { HistoryStates } from "./history-states";
+import { OwnMoneyList } from "./own-money-list";
 
 const STEP = 20;
 const REFRESH_MS = 30_000;
@@ -44,22 +43,9 @@ function MyHistory({ address }: { address: string }) {
           onRetry={reload}
         >
           {data && (
-            <HistoryList
+            <OwnMoneyList
               events={data.events.slice(0, shown)}
               titles={data.titles}
-              describe={(event) => {
-                const { label, sign, amount } = describeOwnMoney(event);
-                return {
-                  what: <span className="font-semibold">{label}</span>,
-                  amount: (
-                    <span
-                      className={`tabular-nums ${sign === "+" ? "text-primary" : ""}`}
-                    >
-                      {amount} XLM
-                    </span>
-                  ),
-                };
-              }}
             />
           )}
         </HistoryStates>

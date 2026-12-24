@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { Person } from "./browser/person.ts";
 import {
+  balanceOf,
   callContract,
   officer,
   refusalCode,
@@ -44,6 +45,7 @@ try {
   await mia.openCollection(id);
   await mia.sees("This payout can leave in");
   await mia.screenshot("02-waiting");
+  const before = await balanceOf(max.address);
   await mia.expectChange(SHARE, async () => {
     await mia.click("Chip back 10 XLM");
     await mia.sees("This will close the collection.");
@@ -69,20 +71,12 @@ try {
 
   console.log("\nThe others get their money back");
   await max.openCollection(id);
-  await max.sees("and can get all of it back");
   await max.screenshot("07-closed-for-member");
-  await max.expectChange(SHARE, async () => {
-    await max.click("Get my refund");
-    await max.confirm("Refund 10 XLM", "is back in your wallet");
-  });
-  await max.closeDialog();
-  await max.sees("You were refunded 10 XLM");
-  await max.click("Refund 10 XLM");
-  await max.confirm("Refund 10 XLM", "went back to the person who paid");
-  await max.closeDialog();
+  // Max does nothing: the backend sends every refund.
   await max.sees("so everyone got their share back");
-  // Now only the history knows how much it was.
+  // Only the history knows how much it was.
   await max.sees("You were refunded 10 XLM");
+  assert.equal((await balanceOf(max.address)) - before, SHARE);
   await max.click("Show activity");
   await max.sees("got a refund");
   await max.screenshot("08-everyone-refunded");
@@ -95,6 +89,7 @@ try {
   await max.confirm("Send payment", "was sent");
   await max.closeDialog();
   await approvePayout(spent, "all");
+  const beforeSecond = await balanceOf(max.address);
   await mia.openCollection(spent);
   await mia.expectChange(8n * XLM, async () => {
     await mia.click("Chip back 8 XLM");
@@ -104,15 +99,9 @@ try {
   await mia.closeDialog();
   await seesClosed(mia);
   await max.openCollection(spent);
-  await max.sees("some of the money was already spent");
-  await max.screenshot("09-spent-before-closing");
-  await max.expectChange(8n * XLM, async () => {
-    await max.click("Get my refund");
-    await max.confirm("Refund 8 XLM", "is back in your wallet");
-  });
-  await max.closeDialog();
   await max.sees("You were refunded 8 XLM");
-  await max.screenshot("10-spent-refunded");
+  assert.equal((await balanceOf(max.address)) - beforeSecond, 8n * XLM);
+  await max.screenshot("09-spent-refunded");
 
   async function openFunded(title: string): Promise<number> {
     const collection = callContract<number>("open_collection", {

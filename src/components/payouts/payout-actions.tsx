@@ -57,7 +57,7 @@ export function approvePayoutAction(
     title: "Approve this payout?",
     review: (
       <div className="space-y-4">
-        <p className="text-4xl font-bold tracking-tight">
+        <p className="text-4xl font-semibold tracking-tight">
           <Amount stroops={payout.amount} />
         </p>
         <PayoutFacts payout={payout} viewer={officer} />
@@ -93,7 +93,7 @@ export function cancelPayoutAction(
     title: "Cancel this payout?",
     review: (
       <div className="space-y-4">
-        <p className="text-3xl font-bold tracking-tight">
+        <p className="text-3xl font-semibold tracking-tight">
           <Amount stroops={payout.amount} />
         </p>
         <PayoutFacts payout={payout} viewer={viewer} />
