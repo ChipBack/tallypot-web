@@ -6,7 +6,7 @@ const LONGEST_MS = 3_100;
  * These three are also in `splash.css`. Until the first, there is only light. If the
  * scene is not ready by then, the still takes its place, and leaves at the second.
  */
-const LATEST_START_MS = 1_300;
+const LATEST_START_MS = 1_600;
 const STILL_MS = 2_600;
 const LEAVE_MS = 350;
 
