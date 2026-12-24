@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import type { Browser, Page } from "playwright-core";
+import type { Browser, BrowserContext, Page } from "playwright-core";
 import { balanceOf, confirmTransaction } from "./testnet.ts";
 
 const { SCREENSHOTS, WEB_URL = "http://localhost:3000" } = process.env;
@@ -19,9 +19,15 @@ export class Person {
     this.page = page;
   }
 
-  /** Opens the app on a new device and creates a wallet. */
-  static async signUp(browser: Browser, name: string): Promise<Person> {
-    const context = await browser.newContext({ viewport: PHONE });
+  /** Opens the app on a new device, or a given one, and creates a wallet. */
+  static async signUp(
+    device: Browser | BrowserContext,
+    name: string,
+  ): Promise<Person> {
+    const context =
+      "newContext" in device
+        ? await device.newContext({ viewport: PHONE })
+        : device;
     const page = await context.newPage();
     page.setDefaultTimeout(90_000);
     await addPasskeyDevice(page);
