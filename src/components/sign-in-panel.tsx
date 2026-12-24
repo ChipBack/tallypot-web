@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { StillOnNotice } from "./alerts/still-on-notice";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Notice } from "./ui/notice";
@@ -67,6 +68,7 @@ export function SignInPanel() {
         </Notice>
       )}
       {error && <Notice tone="error">{error}</Notice>}
+      <StillOnNotice />
       <p className="text-sm text-pretty text-muted">
         For now, your wallet may only open in the browser where you create it. If
         you lose your passkey, you lose the wallet. We cannot recover it.

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useAlerts } from "./alerts/alerts-provider";
 import { Notice } from "./ui/notice";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet-provider";
@@ -12,6 +13,7 @@ const LINKS = [
   { href: "/groups", label: "My groups" },
   { href: "/send", label: "Send money" },
   { href: "/address", label: "My address" },
+  { href: "/alerts", label: "Alerts" },
 ];
 
 const ITEM =
@@ -20,6 +22,7 @@ const ITEM =
 /** Everything the owner of the open wallet can go to. */
 export function SiteMenu() {
   const { signOut } = useWallet();
+  const alerts = useAlerts();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
@@ -45,6 +48,12 @@ export function SiteMenu() {
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [open]);
+
+  async function leave() {
+    // First, so that nobody signs out while their alerts still come here.
+    await alerts.turnOff();
+    await signOut();
+  }
 
   return (
     <div ref={menu} className="relative">
@@ -88,11 +97,17 @@ export function SiteMenu() {
             <button
               type="button"
               disabled={leaving.pending}
-              onClick={() => leaving.run(signOut)}
+              aria-describedby={alerts.receiving ? "sign-out-alerts" : undefined}
+              onClick={() => leaving.run(leave)}
               className={ITEM}
             >
               Sign out
             </button>
+            {alerts.receiving && (
+              <p id="sign-out-alerts" className="px-4 pb-2 text-sm text-muted">
+                This also turns off alerts on this device.
+              </p>
+            )}
           </li>
         </ul>
         {leaving.error && <Notice tone="error">{leaving.error}</Notice>}

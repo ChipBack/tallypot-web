@@ -23,7 +23,8 @@ pnpm dev
 Open http://localhost:3000. Signing up and paying also need the relay from
 [tallypot-backend](https://github.com/ChipBack/tallypot-backend), which pays the
 network fees. Run it on port 3001, or put its address in `NEXT_PUBLIC_RELAY_URL`
-with `/relay` at the end. `NEXT_PUBLIC_BACKEND_URL` can stay blank.
+with `/relay` at the end. `NEXT_PUBLIC_BACKEND_URL` is the same address without
+`/relay`. It can stay blank, but then nobody can turn on alerts.
 
 Use `localhost`, not `127.0.0.1`: a passkey only works on the exact site it was
 made on. The same goes for the live address, so changing it later locks everyone
@@ -42,6 +43,8 @@ out of their wallet.
 - Ask for a payout, approve someone else's, and cancel your own
 - While an approved payout waits, take your share back with **Chip back**. After the
   wait, anyone can press **Send payment**
+- Turn on alerts after paying, or later from **Menu > Alerts**, to hear about a payout in
+  time to chip back
 
 Nobody pays a network fee. Everything on the group and collection pages is read from
 the contract, so they work without the backend's history. The contract cannot list a
@@ -56,6 +59,28 @@ the page says that the list is incomplete.
 A wallet may only open in the browser that created it. To open it elsewhere, Smart
 Account Kit needs a public index of wallets, and the testnet index currently
 returns incomplete records for new ones.
+
+## Payout alerts
+
+Alerts use Web Push. The backend sends them, and `public/sw.js` shows them and opens the
+collection when tapped. That file does nothing else: the app has no offline mode. The
+backend's README describes the messages and how to set up its key.
+
+Alerts are for one wallet on one device at a time:
+
+- Signing out turns them off, and the menu says so first. If neither the browser nor the
+  backend can stop them, the person stays signed in and is told
+- Wallets close by themselves after 7 days, but alerts stay on, because a payout can still
+  come. The sign-in screen then names the wallet and links to **Alerts** to change it
+- Another wallet on the same device sees whose alerts come here, and can take over
+
+The browser can replace a subscription, and the backend can lose it or change its key, so
+the app checks and repairs alerts each time a wallet opens.
+
+On an iPhone or iPad, alerts need iOS 16.4 and ChipBack on the Home Screen, which has its
+own storage. A wallet made in Safari may not open there (see "What works"), so
+people who want alerts on an iPhone should add ChipBack to the Home Screen before they
+create a wallet.
 
 ## After a contract change
 
@@ -113,3 +138,15 @@ the CLI identity only reads.
 ```sh
 OFFICER=my-identity pnpm test:groups
 ```
+
+### Check the alerts
+
+A member pays, turns on alerts and gets two real ones through Google's push service: when a
+payout is approved and before its wait ends. Then the member chips back and signs out. It
+takes about 4 minutes. The backend also needs its database and alerts key.
+
+```sh
+OFFICER=my-identity pnpm test:alerts
+```
+
+It cannot tap a notification or test a phone, so try those by hand after changing alerts.
