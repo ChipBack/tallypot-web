@@ -32,11 +32,13 @@ export function CreateGroupView() {
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">Create a group</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">
+          Create a group
+        </h1>
         <p className="text-lg text-pretty text-muted">
-          Officers add members and open collections, and any two of them can send
-          the group&apos;s money out. Agree with the whole group on who they are
-          before you create it.
+          Officers add members and open collections, and any two of them can
+          send the group&apos;s money out. Agree with the whole group on who
+          they are before you create it.
         </p>
       </div>
       {wallet.status === "signed-in" ? (
@@ -93,7 +95,8 @@ function CreateGroupForm({ creator }: { creator: string }) {
 
   function close() {
     setAction(undefined);
-    if (created.current !== undefined) router.push(`/groups/${created.current}`);
+    if (created.current !== undefined)
+      router.push(`/groups/${created.current}`);
   }
 
   return (

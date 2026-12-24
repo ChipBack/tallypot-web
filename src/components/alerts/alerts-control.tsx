@@ -2,6 +2,7 @@
 
 import { shortAddress } from "@/lib/address";
 import { Button } from "../ui/button";
+import { Loading } from "../ui/loading";
 import { Notice } from "../ui/notice";
 import { useAction } from "../use-action";
 import { useAlerts } from "./alerts-provider";
@@ -11,7 +12,7 @@ import { TurnOnButton } from "./turn-on-button";
 /** Says whether alerts work on this device, and turns them on or off. */
 export function AlertsControl({ address }: { address: string | undefined }) {
   const { status } = useAlerts();
-  if (!status) return <Notice tone="info">Checking this device…</Notice>;
+  if (!status) return <Loading>Checking this device…</Loading>;
 
   switch (status.state) {
     case "unsupported":
@@ -39,9 +40,8 @@ export function AlertsControl({ address }: { address: string | undefined }) {
           </p>
           <p>
             Allow them in the settings for this site or app, then come back
-            here. In most browsers, those open from the icon beside the
-            address. On an iPhone, open Settings, then Notifications, then
-            ChipBack.
+            here. In most browsers, those open from the icon beside the address.
+            On an iPhone, open Settings, then Notifications, then ChipBack.
           </p>
         </Notice>
       );
@@ -49,9 +49,7 @@ export function AlertsControl({ address }: { address: string | undefined }) {
       return (
         <>
           <Notice tone="success">
-            <p className="font-semibold">
-              <span aria-hidden="true">✓ </span>Alerts are on for this device
-            </p>
+            <p className="font-semibold">Alerts are on for this device</p>
           </Notice>
           <TurnOffButton />
         </>

@@ -12,7 +12,7 @@ export function InviteCard({ data }: { data: GroupPageData }) {
 
   return (
     <Card aria-labelledby="invite" className="space-y-4">
-      <h2 id="invite" className="text-xl font-bold tracking-tight">
+      <h2 id="invite" className="text-lg font-medium">
         Invite people
       </h2>
       <p className="text-pretty">
@@ -42,7 +42,7 @@ export function JoinCard({ address }: { address: string | undefined }) {
   }
   return (
     <Card aria-labelledby="join" className="space-y-4">
-      <h2 id="join" className="text-xl font-bold tracking-tight">
+      <h2 id="join" className="text-lg font-medium">
         You are not in this group
       </h2>
       <p className="text-pretty">

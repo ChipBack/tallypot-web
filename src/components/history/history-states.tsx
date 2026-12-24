@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { History } from "@/lib/history/history";
 import { Button } from "../ui/button";
+import { Loading } from "../ui/loading";
 import { Notice } from "../ui/notice";
 
 /** Everything around a list of events: loading, problems, and "Show more". */
@@ -27,10 +28,10 @@ export function HistoryStates({
 }) {
   if (!history && !failed) {
     return (
-      <Notice tone="info">
+      <Loading>
         Loading… This can take up to a minute if nobody has used ChipBack for a
         while.
-      </Notice>
+      </Loading>
     );
   }
   const count = history?.events.length ?? 0;

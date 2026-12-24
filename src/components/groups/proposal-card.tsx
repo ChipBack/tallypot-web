@@ -27,7 +27,7 @@ export function ProposalCard({
       <Pill tone="waiting" icon="○">
         Needs a second officer
       </Pill>
-      <h2 className="text-xl font-bold tracking-tight">Replace an officer</h2>
+      <h2 className="text-lg font-medium">Replace an officer</h2>
       <SwapFacts swap={proposal} viewer={viewer?.address} />
       <p className="text-sm text-muted">
         Asked for by{" "}

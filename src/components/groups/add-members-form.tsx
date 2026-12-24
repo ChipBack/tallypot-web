@@ -95,7 +95,7 @@ export function AddMembersForm({
         Officers can only pay if they are members too.{" "}
         <button
           type="button"
-          className="min-h-11 cursor-pointer text-base text-primary underline underline-offset-4"
+          className="min-h-11 link text-base"
           onClick={addOfficers}
         >
           Add all the officers

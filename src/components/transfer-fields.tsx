@@ -35,7 +35,7 @@ export function TransferFields({
         hint={
           <button
             type="button"
-            className="min-h-11 cursor-pointer text-base text-primary underline underline-offset-4"
+            className="min-h-11 link text-base"
             onClick={() => {
               if (amount.current) {
                 amount.current.value = formatXlm(available).replaceAll(",", "");

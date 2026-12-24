@@ -1,10 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import {
-  type CollectionPageData,
-  loadCollectionPage,
-} from "@/lib/collections";
+import { type CollectionPageData, loadCollectionPage } from "@/lib/collections";
 import { findLivePayout } from "@/lib/payouts/rules";
 import { type Action, ActionDialog } from "./action-dialog";
 import { CollectionHeading, CollectionSummary } from "./collection-summary";
@@ -16,6 +13,7 @@ import { RecentPayout } from "./payouts/recent-payout";
 import { WaitingPayout } from "./payouts/waiting-payout";
 import { SignInPanel } from "./sign-in-panel";
 import { Button } from "./ui/button";
+import { Loading } from "./ui/loading";
 import { Notice } from "./ui/notice";
 import { useLoad } from "./use-load";
 import { useRefresh } from "./use-refresh";
@@ -41,14 +39,16 @@ export function CollectionView({ id }: { id: number }) {
   if (!data) {
     return error ? (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight">Collection {id}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">
+          Collection {id}
+        </h1>
         <Notice tone="error">{error}</Notice>
         <Button variant="secondary" onClick={reload}>
           Try again
         </Button>
       </div>
     ) : (
-      <Notice tone="info">Loading collection {id}…</Notice>
+      <Loading>Loading collection {id}…</Loading>
     );
   }
   // After signing in or out, the last data is still about someone else.
@@ -89,7 +89,7 @@ function CollectionPage({
           date. We keep trying.
         </Notice>
       )}
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
         <div className="space-y-6">
           {livePayout ? (
             <WaitingPayout
@@ -108,7 +108,7 @@ function CollectionPage({
           {data.collection.status !== "Failed" && <OfficersPanel data={data} />}
           {!signedIn && <SignInPanel />}
           {signedIn && !data.viewer && (
-            <Notice tone="info">Looking up your payment…</Notice>
+            <Loading>Looking up your payment…</Loading>
           )}
           {data.viewer && (
             <YourPayment

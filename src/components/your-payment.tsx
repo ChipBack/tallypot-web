@@ -91,9 +91,7 @@ function PaymentRecord({ collection, viewer, onAction }: PaymentProps) {
   if (payment?.refunded) {
     return (
       <Notice tone="success">
-        <p className="text-lg font-semibold">
-          <span aria-hidden="true">✓ </span>You were refunded {paid}
-        </p>
+        <p className="text-lg font-semibold">You were refunded {paid}</p>
       </Notice>
     );
   }
@@ -101,8 +99,7 @@ function PaymentRecord({ collection, viewer, onAction }: PaymentProps) {
     return (
       <Notice tone="success">
         <p className="text-lg font-semibold">
-          <span aria-hidden="true">✓ </span>You took back{" "}
-          <Amount stroops={payment.chipped_back} />
+          You took back <Amount stroops={payment.chipped_back} />
         </p>
         <p>You have left this collection.</p>
       </Notice>
@@ -126,9 +123,7 @@ function PaymentRecord({ collection, viewer, onAction }: PaymentProps) {
   return (
     <Card aria-label="Your payment" className="space-y-5">
       <Notice tone="success">
-        <p className="text-lg font-semibold">
-          <span aria-hidden="true">✓ </span>You have paid {paid}
-        </p>
+        <p className="text-lg font-semibold">You have paid {paid}</p>
       </Notice>
       <AlertsOffer address={address} />
     </Card>

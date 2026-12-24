@@ -13,7 +13,7 @@ export function OfficersPanel({
 }) {
   return (
     <Card aria-labelledby="officers" className="space-y-4">
-      <h2 id="officers" className="text-xl font-bold tracking-tight">
+      <h2 id="officers" className="text-lg font-medium">
         Officers
       </h2>
       <p className="text-pretty">
@@ -24,11 +24,11 @@ export function OfficersPanel({
           <li key={officer} className="flex gap-3">
             <span
               aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary-hover"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-raised text-sm font-medium text-muted"
             >
               {index + 1}
             </span>
-            <span className="text-sm">
+            <span className="min-w-0 self-center text-sm">
               <Address address={officer} viewer={data.viewer?.address} />
             </span>
           </li>

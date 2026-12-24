@@ -74,7 +74,7 @@ export function openCollectionAction(
     title: `Open “${title}”?`,
     review: (
       <div className="space-y-4">
-        <dl className="grid grid-cols-2 gap-3">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-3">
           {facts.map(([label, value]) => (
             <div key={label}>
               <dt className="text-sm text-muted">{label}</dt>
@@ -104,7 +104,7 @@ export function openCollectionAction(
             {id !== undefined && (
               <Link
                 href={`/collections/${id}`}
-                className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+                className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
               >
                 Go to collection {id}
               </Link>

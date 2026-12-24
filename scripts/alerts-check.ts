@@ -101,14 +101,14 @@ try {
   await mia.closeDialog();
 
   console.log("\nSigning out turns off alerts");
-  await mia.click("Menu");
+  await mia.openMenu();
   await mia.sees("This also turns off alerts on this device.");
   await mia.screenshot("04-sign-out");
   await mia.click("Sign out");
   await mia.page.getByRole("button", { name: "Sign in" }).waitFor();
   assert.equal(await subscribed(), false);
   await mia.click("Sign in");
-  await mia.click("Menu"); // It appears once the wallet is open.
+  await mia.openMenu(); // It appears once the wallet is open.
   await mia.open("/alerts");
   await mia.page.getByRole("button", { name: "Turn on alerts" }).waitFor();
 
