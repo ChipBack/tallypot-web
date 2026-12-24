@@ -3,6 +3,7 @@ import { Address } from "../ui/address";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { AddMembersForm } from "./add-members-form";
+import { addMembersAction } from "./group-actions";
 import type { GroupPartProps } from "./group-view";
 
 export function GroupMembersCard({
@@ -12,7 +13,7 @@ export function GroupMembersCard({
   onAction,
   onPage,
 }: GroupPartProps & { onPage: (page: number) => void }) {
-  const { group, members, membersPage, viewer } = data;
+  const { group, members, officersNotMembers, membersPage, viewer } = data;
 
   return (
     <Card aria-labelledby="members" className="space-y-4">
@@ -26,6 +27,27 @@ export function GroupMembersCard({
             : `${group.member_count} in total`}
         </p>
       </div>
+      {viewer?.isOfficer && officersNotMembers.length > 0 && (
+        <div className="space-y-3 rounded-control bg-warning-soft p-4">
+          <p className="text-pretty text-warning">
+            {officersNotMembers.length === 1
+              ? "One officer is not a member yet, so they cannot pay."
+              : `${officersNotMembers.length} officers are not members yet, so they cannot pay.`}
+          </p>
+          <Button
+            className="w-full"
+            onClick={() =>
+              onAction(
+                addMembersAction(viewer.address, data.id, officersNotMembers),
+              )
+            }
+          >
+            {officersNotMembers.length === 1
+              ? "Add this officer as a member"
+              : "Add these officers as members"}
+          </Button>
+        </div>
+      )}
       {viewer?.isOfficer &&
         (form === "members" ? (
           <AddMembersForm
