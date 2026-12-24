@@ -24,7 +24,7 @@ Open http://localhost:3000. Signing up and paying also need the relay from
 [tallypot-backend](https://github.com/ChipBack/tallypot-backend), which pays the
 network fees. Run it on port 3001, or put its address in `NEXT_PUBLIC_RELAY_URL`
 with `/relay` at the end. `NEXT_PUBLIC_BACKEND_URL` is the same address without
-`/relay`. It can stay blank, but then nobody can turn on alerts.
+`/relay`. It can stay blank, but then nobody can turn on alerts or see history.
 
 Use `localhost`, not `127.0.0.1`: a passkey only works on the exact site it was
 made on. The same goes for the live address, so changing it later locks everyone
@@ -45,9 +45,11 @@ out of their wallet.
   wait, anyone can press **Send payment**
 - Turn on alerts after paying, or later from **Menu > Alerts**, to hear about a payout in
   time to chip back
+- See your own money in and out under **Menu > History**, and what everyone did under
+  **Activity** on a group or collection page
 
-Nobody pays a network fee. Everything on the group and collection pages is read from
-the contract, so they work without the backend's history. The contract cannot list a
+Nobody pays a network fee. Everything on the group and collection pages except
+**Activity** is read from the contract, so they work without the backend. The contract cannot list a
 group's collections or a collection's payouts, so the app reads the newest 1,000 of
 the whole contract and keeps the ones that belong. Older ones would be missing from
 the list, but never the approved payout, because the collection holds its number.
@@ -59,6 +61,13 @@ the page says that the list is incomplete.
 A wallet may only open in the browser that created it. To open it elsewhere, Smart
 Account Kit needs a public index of wallets, and the testnet index currently
 returns incomplete records for new ones.
+
+## History
+
+**History** and **Activity** come from the backend, which reads the contract's events.
+**History** covers the groups the wallet is in now. It leaves out groups that use another
+token, because anyone can make a worthless one and send it to somebody. The backend does
+not record test money or **Send money**, so the page says that they are not listed.
 
 ## Payout alerts
 
