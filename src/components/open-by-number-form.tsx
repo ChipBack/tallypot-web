@@ -5,6 +5,7 @@ import { type SubmitEvent, useId, useState } from "react";
 import { parseId } from "@/lib/collections";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
+import { FieldProblem } from "./ui/field-problem";
 
 const PAGES = {
   collection: { label: "Collection number", path: "/collections" },
@@ -28,7 +29,7 @@ export function OpenByNumberForm({ kind }: { kind: keyof typeof PAGES }) {
   return (
     <Card>
       <form onSubmit={open} noValidate className="space-y-3">
-        <label htmlFor={field} className="block text-lg font-semibold">
+        <label htmlFor={field} className="block font-medium">
           {label}
         </label>
         <div className="flex gap-3">
@@ -39,16 +40,16 @@ export function OpenByNumberForm({ kind }: { kind: keyof typeof PAGES }) {
             autoComplete="off"
             aria-invalid={invalid}
             aria-describedby={invalid ? `${field}-error` : undefined}
-            className="min-h-12 w-full min-w-0 rounded-control border border-control bg-surface px-4 text-lg tabular-nums"
+            className="min-h-12 w-full min-w-0 rounded-control border border-control bg-background px-4 text-lg tabular-nums"
           />
           <Button type="submit" variant="secondary">
             Open
           </Button>
         </div>
         {invalid && (
-          <p id={`${field}-error`} role="alert" className="text-danger">
+          <FieldProblem id={`${field}-error`}>
             Enter the number an officer gave you, such as 4.
-          </p>
+          </FieldProblem>
         )}
       </form>
     </Card>

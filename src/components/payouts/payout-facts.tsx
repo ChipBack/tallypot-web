@@ -21,7 +21,7 @@ export function PayoutFacts({
 }) {
   const { payee, note, requested_by, approved_by } = payout;
   return (
-    <dl className="grid grid-cols-2 gap-3">
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-3">
       <Fact label="Paid to" wide>
         <Address address={payee} viewer={viewer} />
       </Fact>
@@ -50,9 +50,9 @@ function Fact({
   children: ReactNode;
 }) {
   return (
-    <div className={wide ? "col-span-2" : ""}>
+    <div className={wide ? "col-span-full" : ""}>
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="font-semibold wrap-anywhere">{children}</dd>
+      <dd className="font-medium wrap-anywhere">{children}</dd>
     </div>
   );
 }

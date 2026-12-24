@@ -14,7 +14,7 @@ export function AlertsOffer({ address }: { address: string }) {
     return (
       <p className="text-pretty text-muted">
         We will alert this device when a payout is approved.{" "}
-        <Link href="/alerts" className="font-semibold text-primary underline">
+        <Link href="/alerts" className="link">
           Change alerts
         </Link>
       </p>

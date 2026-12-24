@@ -16,6 +16,7 @@ import { RecentPayout } from "./payouts/recent-payout";
 import { WaitingPayout } from "./payouts/waiting-payout";
 import { SignInPanel } from "./sign-in-panel";
 import { Button } from "./ui/button";
+import { Loading } from "./ui/loading";
 import { Notice } from "./ui/notice";
 import { useLoad } from "./use-load";
 import { useRefresh } from "./use-refresh";
@@ -41,14 +42,14 @@ export function CollectionView({ id }: { id: number }) {
   if (!data) {
     return error ? (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight">Collection {id}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Collection {id}</h1>
         <Notice tone="error">{error}</Notice>
         <Button variant="secondary" onClick={reload}>
           Try again
         </Button>
       </div>
     ) : (
-      <Notice tone="info">Loading collection {id}…</Notice>
+      <Loading>Loading collection {id}…</Loading>
     );
   }
   // After signing in or out, the last data is still about someone else.
@@ -108,7 +109,7 @@ function CollectionPage({
           {data.collection.status !== "Failed" && <OfficersPanel data={data} />}
           {!signedIn && <SignInPanel />}
           {signedIn && !data.viewer && (
-            <Notice tone="info">Looking up your payment…</Notice>
+            <Loading>Looking up your payment…</Loading>
           )}
           {data.viewer && (
             <YourPayment

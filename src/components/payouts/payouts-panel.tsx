@@ -55,7 +55,7 @@ export function PayoutsPanel({ data, onAction }: PanelProps) {
 
   return (
     <Card aria-labelledby="payouts" className="space-y-5">
-      <h2 id="payouts" className="text-xl font-bold tracking-tight">
+      <h2 id="payouts" className="text-lg font-medium">
         Payouts
       </h2>
       {payouts.length === 0 && (
@@ -152,7 +152,7 @@ function PayoutRequest({
       <Pill tone="waiting" icon="○">
         Needs a second officer
       </Pill>
-      <p className="text-3xl font-bold tracking-tight">
+      <p className="text-3xl font-semibold tracking-tight">
         <Amount stroops={payout.amount} />
       </p>
       <PayoutFacts payout={payout} viewer={viewer?.address} />

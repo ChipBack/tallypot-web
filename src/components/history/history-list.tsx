@@ -3,40 +3,80 @@ import type { ReactNode } from "react";
 import type { HistoryEvent } from "@/lib/history/events";
 import { formatDate } from "@/lib/time";
 import { ExplorerLink } from "../ui/explorer-link";
+import type { IconName } from "../ui/icon";
+import { IconTile } from "../ui/icon-tile";
+
+const ICONS: Record<HistoryEvent["type"], IconName> = {
+  paid: "up",
+  refunded: "return",
+  chipped_back: "return",
+  payout_requested: "clock",
+  payout_approved: "check",
+  payout_executed: "down",
+  payout_failed: "cross",
+  payout_cancelled: "minus",
+};
+
+interface Row {
+  what: ReactNode;
+  /** A few words before the date. */
+  detail?: ReactNode;
+  amount: ReactNode;
+  /** Whether it brought the reader money. */
+  good?: boolean;
+}
 
 /** Events, newest first. The page decides how each one is worded. */
 export function HistoryList({
   events,
-  titles,
   describe,
+  linked = false,
+  brief = false,
 }: {
   events: HistoryEvent[];
-  /** Collection titles by ID. Leave out on a collection's own page. */
-  titles?: Map<number, string>;
-  describe: (event: HistoryEvent) => { what: ReactNode; amount: ReactNode };
+  describe: (event: HistoryEvent) => Row;
+  /** Makes each row open its collection. */
+  linked?: boolean;
+  /** Leaves out the receipts. */
+  brief?: boolean;
 }) {
   return (
-    <ul className="divide-y divide-border">
+    <ul className="space-y-1">
       {events.map((event) => {
-        const { id, collectionId, at, txHash } = event;
-        const { what, amount } = describe(event);
+        const { id, type, collectionId, at, txHash } = event;
+        const { what, detail, amount, good } = describe(event);
         return (
-          <li key={id} className="py-3 first:pt-0 last:pb-0">
-            <div className="flex items-baseline justify-between gap-4">
-              <p className="min-w-0 text-pretty">{what}</p>
-              <p className="shrink-0 font-semibold">{amount}</p>
+          <li
+            key={id}
+            className="relative -mx-2 flex min-h-16 items-center gap-3 rounded-control p-2 has-[.row-link:hover]:bg-raised/60 sm:gap-4"
+          >
+            <IconTile icon={ICONS[type]} tone={good ? "good" : "neutral"} />
+            <div className="min-w-0 flex-1">
+              <p className="font-medium text-pretty wrap-anywhere">
+                {linked ? (
+                  // Covers the whole row, except the receipt.
+                  <Link
+                    href={`/collections/${collectionId}`}
+                    className="row-link after:absolute after:inset-0 after:rounded-control"
+                  >
+                    {what}
+                  </Link>
+                ) : (
+                  what
+                )}
+              </p>
+              <p className="text-sm text-pretty text-muted">
+                {detail && <>{detail} · </>}
+                {formatDate(at)}
+              </p>
             </div>
-            {titles && (
-              <Link
-                href={`/collections/${collectionId}`}
-                className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 wrap-anywhere"
-              >
-                {titles.get(collectionId) || `Collection ${collectionId}`}
-              </Link>
-            )}
-            <div className="flex items-center justify-between gap-4 text-sm text-muted">
-              <p>{formatDate(at)}</p>
-              <ExplorerLink hash={txHash} short />
+            <div className="shrink-0 self-start text-right">
+              <p className="font-medium tabular-nums">{amount}</p>
+              {!brief && (
+                <div className="relative -my-2.5 text-sm">
+                  <ExplorerLink hash={txHash} short />
+                </div>
+              )}
             </div>
           </li>
         );

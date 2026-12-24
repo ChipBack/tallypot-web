@@ -2,6 +2,7 @@
 
 import { shortAddress } from "@/lib/address";
 import { Button } from "../ui/button";
+import { Loading } from "../ui/loading";
 import { Notice } from "../ui/notice";
 import { useAction } from "../use-action";
 import { useAlerts } from "./alerts-provider";
@@ -11,7 +12,7 @@ import { TurnOnButton } from "./turn-on-button";
 /** Says whether alerts work on this device, and turns them on or off. */
 export function AlertsControl({ address }: { address: string | undefined }) {
   const { status } = useAlerts();
-  if (!status) return <Notice tone="info">Checking this device…</Notice>;
+  if (!status) return <Loading>Checking this device…</Loading>;
 
   switch (status.state) {
     case "unsupported":
@@ -50,7 +51,7 @@ export function AlertsControl({ address }: { address: string | undefined }) {
         <>
           <Notice tone="success">
             <p className="font-semibold">
-              <span aria-hidden="true">✓ </span>Alerts are on for this device
+              Alerts are on for this device
             </p>
           </Notice>
           <TurnOffButton />

@@ -59,7 +59,7 @@ export class Person {
 
   async readAddress(): Promise<string> {
     // The menu appears once the wallet is open.
-    await this.page.getByRole("button", { name: "Menu" }).waitFor();
+    await this.page.getByRole("link", { name: "Menu" }).waitFor();
     await this.page.goto(`${WEB_URL}/address`);
     const text = await this.page.getByText(/^C[A-Z2-7]{55}$/).textContent();
     assert(text);
@@ -84,6 +84,11 @@ export class Person {
   async openWallet(): Promise<void> {
     await this.page.goto(WEB_URL);
     await this.page.getByRole("heading", { name: "My wallet" }).waitFor();
+  }
+
+  async openMenu(): Promise<void> {
+    await this.page.getByRole("link", { name: "Menu" }).click();
+    await this.page.getByRole("heading", { name: "Menu" }).waitFor();
   }
 
   /** Confirms the open dialog and waits for `result`. Returns the hash. */

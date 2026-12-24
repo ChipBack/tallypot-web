@@ -1,4 +1,5 @@
 import { config } from "@/lib/config";
+import { Icon } from "./icon";
 
 export function ExplorerLink({
   hash,
@@ -13,7 +14,7 @@ export function ExplorerLink({
       href={`${config.explorerUrl}/tx/${hash}`}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
+      className="link inline-flex min-h-11 items-center gap-1.5"
     >
       {short ? (
         <>
@@ -23,6 +24,7 @@ export function ExplorerLink({
       ) : (
         "View the receipt on Stellar Expert (opens a new tab)"
       )}
+      <Icon name="external" className="size-3.5" />
     </a>
   );
 }

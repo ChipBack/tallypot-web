@@ -1,40 +1,185 @@
 @import "tailwindcss";
+@import "./splash.css";
 
 /* The look of the app lives here. Screens use these names, never raw colours. */
 @theme {
-  --color-background: #fbf7ef;
-  --color-surface: #ffffff;
-  --color-text: #211c15;
-  --color-muted: #62594c;
-  --color-border: #e6dece;
-  /* Edges of fields and outlined buttons, which need more contrast. */
-  --color-control: #8b8071;
+  --color-background: #070405;
+  /* Cards run from `surface-top` down to `surface`, like light on dark glass. */
+  --color-surface: #141011;
+  --color-surface-top: #211b1d;
+  /* Grey glass: round buttons, icon tiles and the current tab. */
+  --color-raised: #2e282a;
+  --color-raised-hover: #3d3538;
+  --color-text: #faf7f7;
+  --color-muted: #aca3a5;
+  /* Only for large text that repeats or refines something, such as decimals. */
+  --color-faint: #7f7678;
+  --color-border: #ffffff1c;
+  /* Edges of fields, which need more contrast. */
+  --color-control: #877d80;
 
-  --color-primary: #0a6b3b;
-  --color-primary-hover: #075730;
-  --color-primary-soft: #e2f2e7;
-  --color-on-primary: #ffffff;
-  --color-danger: #a8261c;
-  --color-danger-soft: #fbe9e5;
-  --color-warning: #7a4b00;
-  --color-warning-soft: #fdf0d2;
+  /* Red is the brand. It never means that something went wrong. */
+  --color-primary: #ff6b7f;
+  --color-primary-hover: #ff9aa7;
+  --color-primary-soft: #3d0f19;
+  --color-on-primary: #1d0308;
+  /* Behind white text on the main button. */
+  --color-action-top: #e4213f;
+  --color-action: #c10d2d;
+  --color-on-action: #ffffff;
+  /* Crimson light, on the page and inside some cards. */
+  --color-glow: #8a1029;
 
-  --radius-control: 0.875rem;
-  --radius-card: 1.5rem;
+  --color-success: #4ade80;
+  --color-success-soft: #0f2a1a;
+  --color-warning: #ffc768;
+  --color-warning-soft: #2e2009;
+  /* Errors also get an icon and an outline, so that they stand out from the red. */
+  --color-danger: #ffb59f;
+  --color-danger-soft: #26120d;
+  --color-scrim: #000000b8;
+
+  --radius-control: 1rem;
+  --radius-card: 1.75rem;
+
+  --animate-rise: rise 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-share-in: share-in 0.9s 0.15s cubic-bezier(0.5, 0, 0.2, 1) both;
+  --animate-share-out: share-out 0.9s 0.15s cubic-bezier(0.5, 0, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+  }
+  @keyframes share-in {
+    from {
+      stroke: var(--color-text);
+      transform: translateX(2.5rem);
+    }
+    60% {
+      stroke: var(--color-text);
+      transform: none;
+    }
+  }
+  @keyframes share-out {
+    from {
+      stroke: var(--color-action-top);
+      translate: 0;
+    }
+    60% {
+      stroke: var(--color-text);
+    }
+  }
 
   --font-sans: var(--font-app), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-mark), var(--font-sans);
 }
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
+    /* Keeps whatever has focus above the floating tab bar. */
+    scroll-padding-block: 2rem 8rem;
   }
 
   body {
-    @apply bg-background text-text antialiased;
+    @apply relative bg-background text-text antialiased;
+  }
+
+  /* The crimson light at the top of every page. It scrolls away with it. */
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 36rem;
+    background:
+      radial-gradient(
+        70rem 26rem at 32% -7rem,
+        --alpha(var(--color-glow) / 62%),
+        transparent
+      ),
+      radial-gradient(
+        40rem 18rem at 92% -5rem,
+        --alpha(var(--color-glow) / 30%),
+        transparent
+      );
+    pointer-events: none;
   }
 
   :focus-visible {
-    @apply outline-3 outline-offset-2 outline-primary;
+    @apply outline-3 outline-offset-3 outline-text;
+  }
+}
+
+/* A link inside text. */
+@utility link {
+  @apply cursor-pointer font-medium text-primary underline underline-offset-4 hover:text-primary-hover;
+}
+
+/* A card of dark glass. It is not see-through, because blur is slow on phones. */
+@utility glass {
+  border: 1px solid var(--color-border);
+  background: linear-gradient(
+    var(--color-surface-top),
+    var(--color-surface) min(100%, 14rem)
+  );
+  box-shadow: 0 1.5rem 3rem -1.5rem var(--color-background);
+}
+
+/* The same, with some red light from what is behind it. */
+@utility glass-warm {
+  border: 1px solid var(--color-border);
+  background:
+    radial-gradient(
+      16rem 9rem at 14% 20%,
+      --alpha(var(--color-glow) / 38%),
+      transparent
+    ),
+    linear-gradient(var(--color-surface-top), var(--color-surface));
+  box-shadow: 0 1.5rem 3rem -1.5rem --alpha(var(--color-glow) / 60%);
+}
+
+/* The same, lit from inside. For one card on a page at most. */
+@utility glass-lit {
+  border: 1px solid --alpha(var(--color-primary) / 24%);
+  background:
+    radial-gradient(
+      26rem 14rem at 0% 0%,
+      --alpha(var(--color-glow) / 85%),
+      transparent
+    ),
+    radial-gradient(
+      20rem 12rem at 100% 110%,
+      --alpha(var(--color-glow) / 50%),
+      transparent
+    ),
+    var(--color-surface);
+}
+
+/* The one bright thing on a page: its main action. */
+@utility action {
+  color: var(--color-on-action);
+  background: linear-gradient(var(--color-action-top), var(--color-action));
+  box-shadow:
+    inset 0 1px 0 --alpha(var(--color-on-action) / 28%),
+    0 0.5rem 1.75rem -0.375rem --alpha(var(--color-action-top) / 65%);
+}
+
+/* Light around a round thing that is complete. */
+@utility lit {
+  box-shadow: 0 0 4rem -0.5rem --alpha(var(--color-action-top) / 55%);
+}
+
+/* The only see-through glass, for the bar that floats over the page. */
+@utility glass-floating {
+  border: 1px solid var(--color-border);
+  background: --alpha(var(--color-surface) / 96%);
+  box-shadow: 0 1rem 2.5rem var(--color-background);
+
+  @supports (backdrop-filter: blur(1px)) {
+    background: --alpha(var(--color-surface) / 78%);
+    backdrop-filter: blur(1.25rem);
   }
 }

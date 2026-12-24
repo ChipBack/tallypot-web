@@ -6,7 +6,7 @@ export function RadioChoice({
   ...props
 }: Omit<ComponentProps<"input">, "type"> & { children: ReactNode }) {
   return (
-    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-control border border-control px-4 py-3 has-checked:border-primary has-checked:bg-primary-soft">
+    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-control border border-control bg-background px-4 py-3 has-checked:border-primary has-checked:bg-primary-soft">
       <input
         type="radio"
         className="size-5 shrink-0 accent-primary"

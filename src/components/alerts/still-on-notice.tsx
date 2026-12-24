@@ -18,7 +18,7 @@ export function StillOnNotice() {
   return (
     <Notice tone="info">
       This device still gets alerts for wallet {shortAddress(status.address)}.{" "}
-      <Link href="/alerts" className="font-semibold text-primary underline">
+      <Link href="/alerts" className="link">
         Change this
       </Link>
     </Notice>

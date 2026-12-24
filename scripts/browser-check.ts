@@ -139,7 +139,7 @@ try {
   const before = await balanceOf(officer);
   await mia.openWallet();
   await mia.screenshot("14-wallet");
-  await mia.click("Menu");
+  await mia.openMenu();
   await mia.screenshot("15-menu");
   await mia.page.getByRole("link", { name: "Send money" }).click();
   await mia.page.getByLabel("Send to").fill(officer);
@@ -154,7 +154,7 @@ try {
   await mia.closeDialog();
   assert.equal((await balanceOf(officer)) - before, (725n * XLM) / 100n);
 
-  await mia.click("Menu");
+  await mia.openMenu();
   await mia.click("Sign out");
   await mia.click("Sign in");
   assert.equal(await mia.readAddress(), mia.address);

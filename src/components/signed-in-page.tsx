@@ -16,7 +16,7 @@ export function SignedInPage({
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
       {wallet.status === "signed-in" ? (
         children(wallet.address)
       ) : (

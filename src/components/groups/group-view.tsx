@@ -8,6 +8,7 @@ import { rememberGroup } from "@/lib/groups/recent";
 import { type Action, ActionDialog } from "../action-dialog";
 import { ActivityCard } from "../history/activity-card";
 import { Button } from "../ui/button";
+import { Loading } from "../ui/loading";
 import { Notice } from "../ui/notice";
 import { useLoad } from "../use-load";
 import { useRefresh } from "../use-refresh";
@@ -51,14 +52,14 @@ export function GroupView({ id }: { id: number }) {
   if (!data) {
     return error ? (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight">Group {id}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Group {id}</h1>
         <Notice tone="error">{error}</Notice>
         <Button variant="secondary" onClick={reload}>
           Try again
         </Button>
       </div>
     ) : (
-      <Notice tone="info">Loading group {id}…</Notice>
+      <Loading>Loading group {id}…</Loading>
     );
   }
   // After signing in or out, the last data is still about someone else.
@@ -109,7 +110,7 @@ function GroupPage({
     <div data-wide className="space-y-6">
       <div className="space-y-2">
         <p className="text-muted">Group {data.id}</p>
-        <h1 className="text-3xl font-bold tracking-tight text-balance wrap-anywhere sm:text-4xl">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance wrap-anywhere sm:text-4xl">
           {group.name || "Group without a name"}
         </h1>
       </div>
