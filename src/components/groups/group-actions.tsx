@@ -40,6 +40,7 @@ export function addMembersAction(
       <div className="space-y-4">
         <AddressList addresses={addresses} viewer={officer} />
         <Points>
+          <li>Check every address with the person it belongs to.</li>
           <li>They can pay into every collection of this group.</li>
           <li>Members cannot be removed later.</li>
         </Points>
