@@ -32,6 +32,18 @@ describe("settleCall", () => {
     expect(outcome).toEqual({ status: "failed", hash: "ab" });
   });
 
+  it("knows a call that failed because its copy went through", async () => {
+    const outcome = await settleCall(
+      { hash: "ab", expiresAtLedger: EXPIRES },
+      records({
+        transactionStatus: () => Promise.resolve("FAILED"),
+        hasHappened: () => Promise.resolve(true),
+      }),
+      noWait,
+    );
+    expect(outcome).toEqual({ status: "succeeded" });
+  });
+
   it("keeps checking the same transaction until it is found", async () => {
     const transactionStatus = vi
       .fn<CallRecords["transactionStatus"]>()

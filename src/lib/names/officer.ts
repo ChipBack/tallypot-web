@@ -1,4 +1,4 @@
-import { CALL_LEDGERS, readOperation } from "../calls/send";
+import { readOperation } from "../calls/send";
 import { retry } from "../reads";
 import { rpcServer } from "../stellar";
 import { transferXlm } from "../transfers";
@@ -8,6 +8,8 @@ import { NotOfficerError, post, wakeBackend } from "./backend";
 /** The backend hears of a new group or officer a few seconds later. */
 const TRIES = 8;
 const INTERVAL_MS = 4_000;
+/** About 5 minutes, enough for the passkey and every try. It moves no money. */
+const PROOF_LEDGERS = 60;
 
 // Every call here asks for the officer's passkey once.
 
@@ -71,7 +73,7 @@ async function signProof(
   const { sequence } = await retry(() => rpcServer.getLatestLedger());
   const { kit } = await loadKit();
   const { func, auth } = readOperation(
-    await kit.sign(transaction, { expiration: sequence + CALL_LEDGERS }),
+    await kit.sign(transaction, { expiration: sequence + PROOF_LEDGERS }),
   );
   return {
     func: func.toXdr("base64"),

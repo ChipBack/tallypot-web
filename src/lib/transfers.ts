@@ -7,7 +7,7 @@ import {
   xdr,
 } from "@stellar/stellar-sdk";
 import { AssembledTransaction } from "@stellar/stellar-sdk/contract";
-import { addressProblem } from "./address";
+import { addressProblem, shortAddress } from "./address";
 import type { ContractCall } from "./calls/send";
 import { config } from "./config";
 import { contractExists } from "./contract-storage";
@@ -18,7 +18,10 @@ import { rpcServer, xlmContractId } from "./stellar";
 /** Stellar refuses to open an account with less than 1 XLM. */
 const NEW_ACCOUNT_MINIMUM = 10_000_000n;
 
-/** Sends XLM from the wallet that signs it. */
+/**
+ * Sends XLM from the wallet that signs it. Nothing stops the same transfer from
+ * happening twice, so each one waits until the one before it is settled.
+ */
 export function transferXlm(
   from: string,
   to: string,
@@ -45,6 +48,10 @@ export function transferXlm(
         },
       ),
     explain: tokenErrorMessage,
+    once: {
+      key: `send ${from}`,
+      what: `${formatXlm(amount)} XLM to ${shortAddress(to)}`,
+    },
   };
 }
 

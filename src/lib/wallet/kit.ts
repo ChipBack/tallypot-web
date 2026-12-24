@@ -1,6 +1,8 @@
 import type { IndexedDBStorage, SmartAccountKit } from "smart-account-kit";
 import { config } from "../config";
 
+const RELAY_TIMEOUT_MS = 60_000;
+
 interface PasskeyKit {
   kit: SmartAccountKit;
   storage: IndexedDBStorage;
@@ -18,7 +20,7 @@ export function loadKit(): Promise<PasskeyKit> {
 }
 
 async function createKit(): Promise<PasskeyKit> {
-  const [{ SmartAccountKit }, { WalletStorage }] = await Promise.all([
+  const [{ RelayerClient, SmartAccountKit }, { WalletStorage }] = await Promise.all([
     import("smart-account-kit"),
     import("./wallet-storage"),
   ]);
@@ -32,5 +34,11 @@ async function createKit(): Promise<PasskeyKit> {
     rpName: "ChipBack",
     storage,
   });
+  if (kit.relayer) {
+    // The kit would wait 6 minutes for a reply when it creates a wallet. Trying
+    // again is safe: a passkey can only ever create one wallet.
+    const relayer = new RelayerClient(config.relayUrl, RELAY_TIMEOUT_MS);
+    Object.assign(kit, { relayer });
+  }
   return { kit, storage };
 }

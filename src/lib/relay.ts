@@ -15,6 +15,11 @@ const REFUSALS: Record<string, string> = {
   RATE_LIMITED: BUSY,
   POOL_CAPACITY: BUSY,
   NOT_CONFIGURED: RELAY_DOWN,
+  // Not RELAY_UNAVAILABLE: that can also mean a lost reply. Our backend does not say
+  // NOT_SENT yet, but it could when its own check could not reach the network.
+  NOT_SENT: RELAY_DOWN,
+  AUTH_EXPIRY_TOO_SHORT:
+    "Too much time passed before we could send this. Nothing was sent. Try again.",
   FEE_LIMIT_EXCEEDED:
     "The network fee for this is more than we can cover. Nothing was sent.",
   UNAUTHORIZED: "The payment service refused this request. Nothing was sent.",

@@ -102,6 +102,23 @@ Test money does not go through the relay, so the page says that it is not listed
 also says that older entries can be missing: the backend's README explains when its records
 have gaps. Money sent with another app never shows.
 
+## When a payment gets stuck
+
+If the fee service does not answer, the app cannot tell at first whether a call was sent. Its
+error `RELAY_UNAVAILABLE` does not say either. The code in `src/lib/calls` follows these rules:
+
+- **Nobody may pay twice.** The app says that nothing was sent only when that is certain:
+  the relay refused the call before sending it, or the signature expired unused
+- After 25 seconds it says that it does not know yet, and by when it will. The person can
+  close that. A signature is valid for 30 ledgers, about 2.5 minutes, so the answer is
+  certain about 3 minutes after they confirmed
+- Until then the call stays on record on the device, and the same one is not sent again. No
+  other **Send money** is sent either, because nothing on the network would stop a second one.
+  The app first says how the earlier one ended. Another device does not know about it, so the
+  message says to wait there too
+- Nobody signs a refund or **Send payment** on a payout. Those have no such limit, so the app
+  looks for 5 minutes. The contract does each of them only once, so trying again is safe
+
 ## Names and invite links
 
 The backend keeps the names and the invite codes; its README describes both. The code in
@@ -217,6 +234,16 @@ there. It then sends money from that browser. It takes about two minutes.
 
 ```sh
 OFFICER=my-identity pnpm test:sign-in
+```
+
+### Check a stuck payment
+
+This answers for the fee service: with an error, with silence, with a lost reply, and with a
+call that only goes through after the person closed the page. It checks what people see and
+that no money moves twice. It takes about 5 minutes.
+
+```sh
+OFFICER=my-identity pnpm test:stuck
 ```
 
 ### Check closing a collection
