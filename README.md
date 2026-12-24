@@ -50,8 +50,8 @@ out of their wallet.
   or payouts, and everyone still in can get an equal share of what is left.
 - Turn on alerts after paying, or later from **Menu > Alerts**, to hear about a payout in
   time to chip back
-- See your own money in and out on the home page and under **History**, and what everyone did under
-  **Activity** on a group or collection page
+- See the money you paid, sent and got on the home page and under **History**, and what
+  everyone did under **Activity** on a group or collection page
 
 Nobody pays a network fee. Everything on the group and collection pages except
 **Activity** and names is read from the contract, so they work without the backend. The contract cannot list a
@@ -92,10 +92,15 @@ coming back to that page after 5 minutes away. A tap or any key skips it. The ap
 
 ## History
 
-**History** and **Activity** come from the backend, which reads the contract's events.
-**History** covers the groups the wallet is in now. It leaves out groups that use another
-token, because anyone can make a worthless one and send it to somebody. The backend does
-not record test money or **Send money**, so the page says that they are not listed.
+**History** and **Activity** come from the backend, which reads the contract's events and
+keeps a record of XLM sent through its relay. **History** is one list for the wallet. It
+leaves out rows in another token, because anyone can make a worthless one and send it to
+somebody. For **Send money** it shows the other wallet's short address and no name, because
+names belong to one group.
+
+Test money does not go through the relay, so the page says that it is not listed. The page
+also says that older entries can be missing: the backend's README explains when its records
+have gaps. Money sent with another app never shows.
 
 ## Names and invite links
 
@@ -166,7 +171,8 @@ their own virtual passkey. They create wallets and then, on testnet:
 
 - pay into collections, cancel a payout, and complete an honest one
 - try to take the whole pot: a member chips back, and the payout fails
-- refund a payment after a missed target, and send money out of a wallet
+- refund a payment after a missed target, send money to another wallet, and find it in
+  both histories
 
 It checks each transaction on Horizon and each balance on the network. It takes
 about 10 minutes and spends test money, so CI does not run it.

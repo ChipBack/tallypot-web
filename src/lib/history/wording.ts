@@ -1,31 +1,31 @@
 import { formatXlm } from "../money";
-import type { HistoryEvent } from "./events";
+import type { GroupEvent, WalletEvent } from "./events";
 
 /** Money that moved in or out of somebody's own wallet. */
-const OWN_MONEY: Partial<
-  Record<HistoryEvent["type"], { label: string; sign: "+" | "−" }>
+const OWN_MONEY: Record<
+  WalletEvent["type"],
+  { label: string; sign: "+" | "−" }
 > = {
   paid: { label: "Paid in", sign: "−" },
   refunded: { label: "Refunded", sign: "+" },
   chipped_back: { label: "Chipped back", sign: "+" },
   payout_executed: { label: "Payout received", sign: "+" },
+  sent: { label: "Sent", sign: "−" },
+  received: { label: "Received", sign: "+" },
 };
 
-/** Whether an event moved money in or out of this wallet. */
-export function isOwnMoney(event: HistoryEvent, address: string): boolean {
-  return event.address === address && event.type in OWN_MONEY;
-}
-
 /** What an event did to the wallet it is about, such as "Paid in", "−10". */
-export function describeOwnMoney({ type, amount }: HistoryEvent) {
+export function describeOwnMoney({
+  type,
+  amount,
+}: Pick<WalletEvent, "type" | "amount">) {
   const own = OWN_MONEY[type];
-  if (!own) throw new Error(`${type} does not move a member's money`);
   return { ...own, amount: own.sign + formatXlm(amount) };
 }
 
 /** The words around the address, if there is one, for everyone in the group. */
 const ACTIVITY: Record<
-  HistoryEvent["type"],
+  GroupEvent["type"],
   {
     before?: string;
     after?: string;
@@ -54,7 +54,7 @@ const ACTIVITY: Record<
 export function describeActivity({
   type,
   by,
-}: Pick<HistoryEvent, "type" | "by">): {
+}: Pick<GroupEvent, "type" | "by">): {
   by?: string;
   before?: string;
   after?: string;

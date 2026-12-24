@@ -133,13 +133,13 @@ try {
   await mia.screenshot("13-refunded");
 
   console.log("\nSending money out");
-  const before = await balanceOf(officer);
+  const before = await balanceOf(max.address);
   await mia.openWallet();
   await mia.screenshot("14-wallet");
   await mia.openMenu();
   await mia.screenshot("15-menu");
   await mia.page.getByRole("link", { name: "Send money" }).click();
-  await mia.page.getByLabel("Send to").fill(officer);
+  await mia.page.getByLabel("Send to").fill(max.address);
   await mia.page.getByLabel("Amount in XLM").fill("7.25");
   await mia.screenshot("16-send-money");
   await mia.expectChange(-(725n * XLM) / 100n, async () => {
@@ -149,13 +149,32 @@ try {
     await mia.confirm("Send 7.25 XLM", "was sent");
   });
   await mia.closeDialog();
-  assert.equal((await balanceOf(officer)) - before, (725n * XLM) / 100n);
+  assert.equal((await balanceOf(max.address)) - before, (725n * XLM) / 100n);
+
+  console.log("\nBoth wallets see it in their history");
+  await seesInHistory(mia, `To ${short(max)}`, "−7.25 XLM");
+  await seesInHistory(mia, "Bus hire for the final", "−5 XLM");
+  await mia.screenshot("18-history-sent");
+  await seesInHistory(max, `From ${short(mia)}`, "+7.25 XLM");
+  await max.screenshot("19-history-received");
 
   await mia.openMenu();
   await mia.click("Sign out");
   await mia.click("Sign in");
   assert.equal(await mia.readAddress(), mia.address);
   console.log("Mia signed out and back in to the same wallet");
+
+  /** How the app shortens an address in a list. */
+  function short({ address }: Person): string {
+    return `${address.slice(0, 5)}…${address.slice(-5)}`;
+  }
+
+  async function seesInHistory(who: Person, what: string, amount: string) {
+    await who.open("/history");
+    const row = who.page.getByRole("listitem").filter({ hasText: what });
+    await row.getByText(amount, { exact: true }).waitFor();
+    await row.getByRole("link", { name: /Receipt/ }).waitFor();
+  }
 
   async function payInto(member: Person, id: number) {
     await member.openCollection(id);

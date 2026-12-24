@@ -15,7 +15,7 @@ export function HistoryStates({
   children,
 }: {
   /** Missing until it has loaded once. */
-  history: History | undefined;
+  history: History<unknown> | undefined;
   /** Whether the last try to load it failed. */
   failed: boolean;
   /** How many events to show. */

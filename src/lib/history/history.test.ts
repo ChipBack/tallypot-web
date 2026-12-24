@@ -1,26 +1,28 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { config } from "../config";
-import { PAGE_SIZE } from "./events";
+import { xlmContractId } from "../stellar";
+import { fetchGroupPage, fetchWalletPage, PAGE_SIZE } from "./events";
 import { loadHistory } from "./history";
 
-/** Each group's events, newest first, as the backend returns them. */
-let groups: Record<number, ReturnType<typeof row>[]>;
+/** The backend's rows for each path, newest first. */
+let lists: Record<string, ReturnType<typeof row>[]>;
 let secondsBehind: number | null;
 let asked: string[];
 
 const key = (id: number) => String(id).padStart(6, "0");
-const row = (id: number, address = "CANA") => ({
+const row = (id: number, address = "CANA", token = xlmContractId) => ({
   id: key(id),
   type: "paid",
   collectionId: 1,
   address,
   amount: "10",
+  token,
   at: "2026-12-24T09:01:54.000Z",
   txHash: "ab",
 });
-/** `count` rows with IDs that go down from `newest` in steps of `step`. */
-const rows = (count: number, newest: number, step = 1, address?: string) =>
-  Array.from({ length: count }, (_, i) => row(newest - i * step, address));
+/** `count` rows with IDs that go down from `newest`. */
+const rows = (count: number, newest: number, address?: string, token?: string) =>
+  Array.from({ length: count }, (_, i) => row(newest - i, address, token));
 
 beforeEach(() => {
   secondsBehind = 4;
@@ -29,12 +31,14 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (address: string) => {
     const { pathname, searchParams } = new URL(address);
     if (pathname === "/status") return Response.json({ secondsBehind });
-    const id = Number(/^\/groups\/(\d+)\/history$/.exec(pathname)?.[1]);
     const before = searchParams.get("before");
-    asked.push(`${id} ${before ?? "start"}`);
+    asked.push(`${pathname} ${before ?? "start"}`);
     const limit = Number(searchParams.get("limit"));
     return Response.json(
-      groups[id]!.filter((event) => !before || event.id < before).slice(0, limit),
+      lists[pathname]!.filter((event) => !before || event.id < before).slice(
+        0,
+        limit,
+      ),
     );
   });
 });
@@ -44,43 +48,51 @@ afterEach(() => {
 });
 
 const ids = (events: { id: string }[]) => events.map(({ id }) => Number(id));
+const group = (before?: string) => fetchGroupPage(1, before);
+const wallet = (before?: string) => fetchWalletPage("CANA", before);
 
 describe("loadHistory", () => {
-  it("merges groups by event, newest first, and asks for each group once", async () => {
-    groups = { 1: [row(9), row(4)], 2: [row(7), row(2)] };
-    const { events, hasMore } = await loadHistory([1, 2, 1], 10);
-    expect(ids(events)).toEqual([9, 7, 4, 2]);
-    expect(hasMore).toBe(false);
-    expect(asked).toEqual(["1 start", "2 start"]);
-  });
-
-  it("holds back events that a busier group could still come before", async () => {
-    groups = {
-      1: rows(PAGE_SIZE + 50, 10_000, 2),
-      2: [row(9_951), row(9_801), row(5)],
-    };
-    const first = await loadHistory([1, 2], 10);
-    expect(ids(first.events)).toContain(9_951);
-    expect(ids(first.events)).not.toContain(9_801);
+  it("asks for no more pages than it needs", async () => {
+    lists = { "/groups/1/history": rows(PAGE_SIZE + 50, 1_000) };
+    const first = await loadHistory(group, 10);
+    expect(first.events).toHaveLength(PAGE_SIZE);
     expect(first.hasMore).toBe(true);
+    expect(asked).toEqual(["/groups/1/history start"]);
 
-    const all = await loadHistory([1, 2], 500);
-    expect(all.events).toHaveLength(PAGE_SIZE + 53);
-    expect(ids(all.events)).toEqual(ids(all.events).toSorted((a, b) => b - a));
+    const all = await loadHistory(group, 500);
+    expect(ids(all.events)).toEqual(
+      Array.from({ length: PAGE_SIZE + 50 }, (_, i) => 1_000 - i),
+    );
     expect(all.hasMore).toBe(false);
   });
 
   it("reads on past other people's events until it has enough", async () => {
-    groups = { 1: [...rows(250, 10_000, 1, "CBEN"), row(3), row(2)] };
+    lists = {
+      "/groups/1/history": [...rows(250, 10_000, "CBEN"), row(3), row(2)],
+    };
     const mine = (event: { address?: string }) => event.address === "CANA";
-    const { events, hasMore } = await loadHistory([1], 1, mine);
+    const { events, hasMore } = await loadHistory(group, 1, mine);
     expect(ids(events)).toEqual([3, 2]);
     expect(hasMore).toBe(false);
     expect(asked).toHaveLength(3);
   });
 
-  it("has nothing for a wallet without groups", async () => {
-    expect(await loadHistory([], 10)).toEqual({
+  it("reads on past pages of a worthless token in a wallet's history", async () => {
+    lists = {
+      "/wallets/CANA/history": [
+        row(9_999),
+        ...rows(250, 9_000, "CANA", "CWORTHLESS"),
+        row(3),
+      ],
+    };
+    const { events, hasMore } = await loadHistory(wallet, 2);
+    expect(ids(events)).toEqual([9_999, 3]);
+    expect(hasMore).toBe(false);
+  });
+
+  it("has nothing for a wallet whose money never moved", async () => {
+    lists = { "/wallets/CANA/history": [] };
+    expect(await loadHistory(wallet, 10)).toEqual({
       events: [],
       hasMore: false,
       behind: false,
@@ -88,13 +100,13 @@ describe("loadHistory", () => {
   });
 
   it.each([null, 61])("is behind after %s seconds", async (seconds) => {
-    groups = { 1: [] };
+    lists = { "/groups/1/history": [] };
     secondsBehind = seconds;
-    expect((await loadHistory([1], 10)).behind).toBe(true);
+    expect((await loadHistory(group, 10)).behind).toBe(true);
   });
 
   it("fails when the backend does, instead of looking empty", async () => {
     vi.stubGlobal("fetch", async () => Response.json({}, { status: 503 }));
-    await expect(loadHistory([1], 10)).rejects.toThrow();
+    await expect(loadHistory(group, 10)).rejects.toThrow();
   });
 });

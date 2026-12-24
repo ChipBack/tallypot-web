@@ -1,4 +1,5 @@
-import type { HistoryEvent } from "@/lib/history/events";
+import { shortAddress } from "@/lib/address";
+import type { WalletEvent } from "@/lib/history/events";
 import { describeOwnMoney } from "@/lib/history/wording";
 import { HistoryList } from "./history-list";
 
@@ -9,7 +10,7 @@ export function OwnMoneyList({
   hidden = false,
   brief,
 }: {
-  events: HistoryEvent[];
+  events: WalletEvent[];
   /** Collection titles by ID. */
   titles: Map<number, string>;
   /** Leaves out the amounts. */
@@ -26,9 +27,7 @@ export function OwnMoneyList({
         const { label, sign, amount } = describeOwnMoney(event);
         const isIn = sign === "+";
         return {
-          what:
-            titles.get(event.collectionId) ||
-            `Collection ${event.collectionId}`,
+          what: whereTo(event, titles),
           detail: label,
           good: isIn,
           amount: hidden ? (
@@ -43,4 +42,15 @@ export function OwnMoneyList({
       }}
     />
   );
+}
+
+/** The collection, or the other wallet. Names belong to one group, so none here. */
+function whereTo(
+  { type, collectionId, address }: WalletEvent,
+  titles: Map<number, string>,
+): string {
+  if (collectionId !== undefined) {
+    return titles.get(collectionId) || `Collection ${collectionId}`;
+  }
+  return `${type === "sent" ? "To" : "From"} ${shortAddress(address)}`;
 }

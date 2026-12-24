@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { fetchGroupPage } from "@/lib/history/events";
 import { loadHistory } from "@/lib/history/history";
 import { describeActivity } from "@/lib/history/wording";
 import { Address } from "../ui/address";
@@ -58,7 +59,7 @@ function Activity({ groupId, collectionId, titles, viewer }: ActivityProps) {
     useCallback(
       () =>
         loadHistory(
-          [groupId],
+          (before) => fetchGroupPage(groupId, before),
           shown,
           (event) =>
             collectionId === undefined || event.collectionId === collectionId,
