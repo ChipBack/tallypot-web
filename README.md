@@ -82,7 +82,7 @@ Opening the app at its start page plays a 3D scene, once per session. It ends wi
 - three.js draws it in a worker, so slow graphics cannot hold up the app. It is a separate
   download, and only when the splash shows
 - If the scene is not ready 1.6 seconds after the splash appears, or the browser has no
-  WebGL there, `src/app/splash.css` shows a still instead. A first visit often gets that
+  WebGL there, `src/app/splash.css` shows a still instead. A slow first visit can get that
 
 To see it again, clear the session storage and reload the start page.
 
