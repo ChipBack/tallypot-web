@@ -269,3 +269,7 @@ OFFICER=my-identity pnpm test:alerts
 ```
 
 It cannot tap a notification or test a phone, so try those by hand after changing alerts.
+
+## License
+
+[MIT](LICENSE)
