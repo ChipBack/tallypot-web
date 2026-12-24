@@ -22,14 +22,14 @@ vi.mock("../relay", async (importOriginal) => ({
 const encoded = (text: string) => ({ toXdr: () => text });
 
 /** A simulated call with this many people who still have to sign it. */
-function transaction(signatures: number, error?: string) {
+function transaction(signatures: number, error?: string, func = "call") {
   return {
     simulation: error ? { error } : {},
     built: {
       operations: [
         {
           type: "invokeHostFunction",
-          func: encoded("call"),
+          func: encoded(func),
           auth: Array.from({ length: signatures }, () => encoded("signature")),
         },
       ],
@@ -92,6 +92,7 @@ describe("sendCall", () => {
     expect(sign).toHaveBeenCalledWith(expect.anything(), { expiration: 130 });
     expect(send.mock.calls).toEqual([["call", ["signature"], expect.anything()]]);
     expect(stages).toEqual(["connecting", "confirming", "sending", "checking"]);
+    expect(findUnsettled("call")).toBeUndefined();
   });
 
   it("sends a call that needs no signature without asking for one", async () => {
@@ -164,7 +165,7 @@ describe("a call that takes long", () => {
   const elapsed = () => Date.now() - START;
   const unavailable = { success: false, errorCode: "RELAY_UNAVAILABLE" };
   const transfer = (what: string): ContractCall => ({
-    ...signed,
+    prepare: () => Promise.resolve(transaction(1, undefined, what)),
     once: { key: "send CANA", what },
   });
 
