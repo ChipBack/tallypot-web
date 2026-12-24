@@ -156,8 +156,7 @@ async function describeSentPayout(id: number): Promise<ActionResult> {
     case "Failed":
       return {
         tone: "warning",
-        message:
-          "The payout failed. Nobody was paid, and the money that is left stays in the collection.",
+        message: "The payout failed. Nobody was paid.",
       };
     case "Cancelled":
       return {

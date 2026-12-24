@@ -28,6 +28,7 @@ describe("own money", () => {
     "payout_approved",
     "payout_failed",
     "payout_cancelled",
+    "collection_closed",
   ] as const)("leaves out %s, because no money moved", (type) => {
     expect(isOwnMoney(event(type), "CANA")).toBe(false);
   });

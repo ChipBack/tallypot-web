@@ -9,6 +9,7 @@ const TYPES = [
   "payout_executed",
   "payout_failed",
   "payout_cancelled",
+  "collection_closed",
 ] as const;
 
 /** The most the backend returns at once. */
@@ -19,8 +20,12 @@ export interface HistoryEvent {
   id: string;
   type: (typeof TYPES)[number];
   collectionId: number;
-  /** The member whose money moved, or who a payout is for. */
-  address: string;
+  /**
+   * The member whose money moved, or who a payout is for. Missing when the
+   * collection closed.
+   */
+  address?: string;
+  /** What moved, or what was left when the collection closed. */
   amount: bigint;
   /** In seconds. */
   at: bigint;
@@ -60,12 +65,13 @@ export function readPage(rows: unknown): HistoryPage {
 function readEvent(row: Record<string, unknown>): HistoryEvent[] {
   const { id, collectionId, address, amount, at, txHash } = row;
   const type = TYPES.find((known) => known === row.type);
+  const isClosing = type === "collection_closed";
   const time = Date.parse(String(at));
   if (
     !type ||
     typeof id !== "string" ||
     typeof collectionId !== "number" ||
-    typeof address !== "string" ||
+    (typeof address !== "string" && !isClosing) ||
     typeof amount !== "string" ||
     typeof txHash !== "string" ||
     !/^\d+$/.test(amount) ||
@@ -78,7 +84,7 @@ function readEvent(row: Record<string, unknown>): HistoryEvent[] {
       id,
       type,
       collectionId,
-      address,
+      address: typeof address === "string" ? address : undefined,
       amount: BigInt(amount),
       at: BigInt(Math.floor(time / 1000)),
       txHash,

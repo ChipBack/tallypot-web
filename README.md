@@ -43,6 +43,9 @@ out of their wallet.
 - Ask for a payout, approve someone else's, and cancel your own
 - While an approved payout waits, take your share back with **Chip back**. After the
   wait, anyone can press **Send payment**
+- When chip backs take a collection below its target, it closes for good: no more payments
+  or payouts, and everyone still in can get an equal share of what is left. The first
+  contract does not have this rule, so with that one the app never says that it closes
 - Turn on alerts after paying, or later from **Menu > Alerts**, to hear about a payout in
   time to chip back
 - See your own money in and out under **Menu > History**, and what everyone did under
@@ -156,6 +159,17 @@ there. It then sends money from that browser. It takes about two minutes.
 
 ```sh
 OFFICER=my-identity pnpm test:sign-in
+```
+
+### Check closing a collection
+
+Three members reach a target, two officers approve taking all of it, and one member chips
+back. That closes the collection, so the officers cannot ask again and the others get their
+money back. It then does the same after some of the money was spent. It takes about 6
+minutes. It needs a contract that has this rule, and the backend needs its database.
+
+```sh
+OFFICER=my-identity pnpm test:closing
 ```
 
 ### Check the alerts

@@ -17,6 +17,7 @@
     "test:browser": "node --env-file=.env.local scripts/browser-check.ts",
     "test:groups": "node --env-file=.env.local scripts/groups-check.ts",
     "test:sign-in": "node --env-file=.env.local scripts/sign-in-check.ts",
+    "test:closing": "node --env-file=.env.local scripts/closing-check.ts",
     "test:alerts": "node --env-file=.env.local scripts/alerts-check.ts",
     "generate:contract": "node --env-file=.env.local scripts/generate-contract.ts"
   },

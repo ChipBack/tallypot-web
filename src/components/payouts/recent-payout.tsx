@@ -38,9 +38,11 @@ export function RecentPayout({ data }: { data: CollectionPageData }) {
           <>
             Nobody was paid the{" "}
             <Amount stroops={payout.amount} className="font-semibold" />.{" "}
-            {reason
-              ? PROBLEM_TEXT[reason]
-              : "Either there was not enough money left, or an officer who signed it had been replaced."}
+            {data.collection.status === "Closed"
+              ? "Money cannot be paid out of a closed collection."
+              : reason
+                ? PROBLEM_TEXT[reason]
+                : "Either there was not enough money left, or an officer who signed it had been replaced."}
           </>
         )}
       </p>

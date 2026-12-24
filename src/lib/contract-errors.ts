@@ -17,9 +17,9 @@ const MESSAGES: Record<string, string> = {
   TooMany: "That is too many at once. Try 20 or fewer.",
   AlreadyPaid: "You have already paid into this collection.",
   CollectionClosed:
-    "This collection is closed. It did not reach its target by the deadline.",
+    "This collection is over, so nobody can pay into it or spend from it.",
   NotRefundable:
-    "Refunds are only for collections that missed their target by the deadline.",
+    "Refunds are only for collections that missed their target or have closed.",
   NotPaid: "This member has not paid into this collection.",
   AlreadyRefunded: "This payment has already been refunded.",
   NotFunded: "This collection has not reached its target yet.",
@@ -36,8 +36,8 @@ const MESSAGES: Record<string, string> = {
   PayoutNotApproved: "This payout has not been approved, or is already finished.",
   PayoutNotReady: "It is too early to pay this out. Members still have time to leave.",
   NoLivePayout:
-    "You can only take your share back while an approved payout is waiting.",
-  AlreadyLeft: "You have already taken your share back from this collection.",
+    "You can only take your share back while an approved payout is waiting, or once the collection has closed.",
+  AlreadyLeft: "This share has already been taken back.",
 };
 
 /**

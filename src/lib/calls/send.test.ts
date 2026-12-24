@@ -103,7 +103,7 @@ describe("sendCall", () => {
       prepare: () =>
         Promise.resolve(transaction(1, "HostError: Error(Contract, #28)")),
     };
-    await expect(sendCall(refused, progress)).rejects.toThrow("already taken");
+    await expect(sendCall(refused, progress)).rejects.toThrow("already been taken");
     expect(sign).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
   });

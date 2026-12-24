@@ -37,13 +37,17 @@ try {
     group_id: groupId,
     addresses: [mia.address, max.address, officer],
   });
-  const openCollection = (title: string, seconds: number) =>
+  const openCollection = (
+    title: string,
+    seconds: number,
+    target = 3n * SHARE,
+  ) =>
     callContract<number>("open_collection", {
       officer,
       group_id: groupId,
       title,
       amount: String(SHARE),
-      target: String(3n * SHARE),
+      target: String(target),
       deadline: String(Math.floor(Date.now() / 1000) + seconds),
       notice: "60",
     });
@@ -55,8 +59,8 @@ try {
   await payInto(mia, missed);
 
   /** Everyone pays, so the collection reaches its target. */
-  async function openFunded(title: string): Promise<number> {
-    const id = openCollection(title, 86_400);
+  async function openFunded(title: string, target?: bigint): Promise<number> {
+    const id = openCollection(title, 86_400, target);
     await payInto(mia!, id);
     await payInto(max!, id);
     callContract("pay", { member: officer, collection_id: id });
@@ -90,7 +94,8 @@ try {
   await max.screenshot("05-paid");
 
   console.log("\nTwo officers try to take everything");
-  const theft = await openFunded("Bus hire, second try");
+  // One of them can leave without taking it below this target.
+  const theft = await openFunded("Bus hire, second try", 2n * SHARE);
   await requestPayout(theft, ana.address, "all", "Costs");
   await approvePayout(theft);
   await mia.openCollection(theft);
