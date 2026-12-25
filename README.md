@@ -1,5 +1,9 @@
 # ChipBack web
 
+> **Looking for the whole project?** All of ChipBack's code is together in
+> [ChipBack/chipback](https://github.com/ChipBack/chipback). Start there.
+> This repository has the pull requests and issues for the web app, and the live app is deployed from it.
+
 The web app for [ChipBack](https://github.com/ChipBack). Group collections on
 Stellar.
 
