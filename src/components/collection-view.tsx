@@ -93,7 +93,10 @@ function CollectionPage({
     <div data-wide className="space-y-6">
       <div className="space-y-2">
         <CollectionHeading data={data} />
-        <NamesNote />
+        <NamesNote
+          belongs={data.viewer?.isOfficer || data.viewer?.isMember}
+          groupId={data.collection.group_id}
+        />
       </div>
       {stale && (
         <Notice tone="warning">

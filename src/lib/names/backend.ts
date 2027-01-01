@@ -8,8 +8,8 @@ const UNAVAILABLE =
 
 /** The code is wrong, or an officer has replaced it. */
 export class BadCodeError extends UserError {}
-/** The signer is not an officer, or the backend has not seen the group yet. */
-export class NotOfficerError extends UserError {}
+/** The signer has no right to this, or the backend has not heard of them yet. */
+export class NotKnownError extends UserError {}
 
 /** A free host stops the backend when idle, and it needs about a minute to wake. */
 export async function wakeBackend(): Promise<void> {
@@ -91,9 +91,10 @@ function refusal(status: number | undefined, code: string | undefined) {
       return new UserError(
         "This group has as many names as it can hold. Ask an officer to remove some.",
       );
+    case "NOT_IN_GROUP":
     case "NOT_OFFICER":
-      return new NotOfficerError(
-        "Our names service does not know you as an officer of this group yet. If the group or your role is new, wait a minute and try again.",
+      return new NotKnownError(
+        "Our names service does not know you in this group yet. If the group is new, or you were just added or made an officer, wait a minute and try again.",
       );
     case "BAD_PROOF":
       return new UserError(

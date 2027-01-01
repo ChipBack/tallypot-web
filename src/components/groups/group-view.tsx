@@ -25,7 +25,8 @@ import { ProposalCard } from "./proposal-card";
 const REFRESH_MS = 15_000;
 
 /** Which form is open. Only one at a time, to keep the page calm. */
-export type GroupForm = "members" | "collection" | "officer" | "name";
+export type GroupForm =
+  "members" | "officers" | "collection" | "officer" | "name";
 
 /** What every part of the group page gets. */
 export interface GroupPartProps {
@@ -119,7 +120,7 @@ function GroupPage({
         <h1 className="text-3xl font-semibold tracking-tight text-balance wrap-anywhere sm:text-4xl">
           {group.name || "Group without a name"}
         </h1>
-        <NamesNote />
+        <NamesNote belongs={belongs} />
       </div>
       {stale && (
         <Notice tone="warning">
@@ -144,8 +145,7 @@ function GroupPage({
           {!belongs && (!signedIn || viewer) && (
             <JoinCard groupId={data.id} address={viewer?.address} />
           )}
-          <CollectionsCard {...parts} />
-          {belongs && code && (
+          {belongs && (
             <YourName
               groupId={data.id}
               code={code}
@@ -153,6 +153,7 @@ function GroupPage({
               belongs
             />
           )}
+          <CollectionsCard {...parts} />
           {belongs && <InviteCard data={data} />}
         </div>
         <div className="space-y-6">

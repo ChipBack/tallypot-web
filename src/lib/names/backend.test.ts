@@ -4,7 +4,7 @@ vi.mock("../config", () => ({
   config: { backendUrl: "https://backend.example" },
 }));
 
-const { BadCodeError, fetchNames, joinGroup, NotOfficerError, readNames } =
+const { BadCodeError, fetchNames, joinGroup, NotKnownError, readNames } =
   await import("./backend");
 
 const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>();
@@ -70,13 +70,14 @@ describe("joinGroup", () => {
     [400, "BAD_NAME", "We cannot use that name"],
     [409, "TOO_MANY_NAMES", "as many names as it can hold"],
     [401, "BAD_PROOF", "could not confirm that it is you"],
-    [403, "NOT_OFFICER", "does not know you as an officer"],
+    [403, "NOT_OFFICER", "does not know you in this group yet"],
+    [403, "NOT_IN_GROUP", "does not know you in this group yet"],
     [429, "RATE_LIMITED", "too many tries"],
   ])("explains %i %s", async (status, code, message) => {
     refuse(status, code);
     const failure = await joinGroup(5, "code", "CADA", "Ada").catch((e) => e);
     expect(failure.message).toContain(message);
-    expect(failure instanceof NotOfficerError).toBe(code === "NOT_OFFICER");
+    expect(failure instanceof NotKnownError).toBe(code.startsWith("NOT_"));
   });
 
   it("explains a lost connection", async () => {

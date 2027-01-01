@@ -92,7 +92,7 @@ export function PayoutsPanel({ data, onAction }: PanelProps) {
                 <Address
                   address={payout.payee}
                   viewer={viewer?.address}
-                  short
+                  show="inline"
                 />
                 {payout.note && <>, for {payout.note}</>}
               </p>

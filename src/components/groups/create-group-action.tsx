@@ -47,7 +47,7 @@ export function createGroupAction({
       onCreated(id);
       return {
         tone: "success",
-        message: `Your group is ready. It is group ${id}. Next, invite your members.`,
+        message: `Your group is ready. It is group ${id}. Next, type your name and invite your members.`,
       };
     },
   };

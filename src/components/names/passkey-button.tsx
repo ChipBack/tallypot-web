@@ -3,7 +3,7 @@ import { Button } from "../ui/button";
 import { Notice } from "../ui/notice";
 import { useAction } from "../use-action";
 
-/** For what only officers can do with names. It asks for their passkey when pressed. */
+/** For what officers can do with names. It asks for their passkey when pressed. */
 export function PasskeyButton({
   onPress,
   children,
@@ -24,13 +24,17 @@ export function PasskeyButton({
       >
         {pending ? "Please wait…" : children}
       </Button>
-      {pending && (
-        <Notice tone="info">
-          Confirm with your fingerprint, face or screen lock when your device
-          asks. This can take up to a minute.
-        </Notice>
-      )}
+      {pending && <PasskeyNotice />}
       {error && <Notice tone="error">{error}</Notice>}
     </div>
+  );
+}
+
+export function PasskeyNotice() {
+  return (
+    <Notice tone="info">
+      Confirm with your fingerprint, face or screen lock when your device asks.
+      This can take up to a minute.
+    </Notice>
   );
 }

@@ -61,7 +61,8 @@ export function ReplaceInviteLink({ groupId, officer }: LinkProps) {
       <p className="text-pretty">
         Use this if the link reached someone who should not have it. Every old
         link stops working, so send the new one to your group. Members see no
-        names until they open it. The names that people saved stay.
+        names until they open it or confirm with their passkey here. The names
+        that people saved stay.
       </p>
       <PasskeyButton
         onPress={async () => {

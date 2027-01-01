@@ -48,6 +48,14 @@ export function savedCodes(groupId: number): string[] {
     : [];
 }
 
+/** The groups this device has a code for, lowest number first. */
+export function savedGroups(): number[] {
+  return Object.keys(readAll())
+    .map(Number)
+    .filter((id) => Number.isInteger(id) && savedCodes(id).length > 0)
+    .sort((a, b) => a - b);
+}
+
 export function rememberCode(groupId: number, code: string): void {
   save(groupId, [code, ...without(groupId, code)].slice(0, CODES_PER_GROUP));
 }

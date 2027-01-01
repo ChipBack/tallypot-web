@@ -48,7 +48,13 @@ export function MembersPanel({
               key={row.member}
               className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3"
             >
-              <Address address={row.member} viewer={viewer?.address} short />
+              <div className="min-w-0 flex-[1_1_10rem]">
+                <Address
+                  address={row.member}
+                  viewer={viewer?.address}
+                  show="short"
+                />
+              </div>
               <Pill {...style}>{label}</Pill>
               {canRefund && (
                 <Button

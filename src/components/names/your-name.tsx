@@ -1,8 +1,10 @@
 "use client";
 
-import { type SubmitEvent, useState } from "react";
-import { BadCodeError, joinGroup } from "@/lib/names/backend";
+import { type SubmitEvent, useEffect, useState } from "react";
+import { BadCodeError } from "@/lib/names/backend";
 import { nameProblem, tidyName } from "@/lib/names/name";
+import { getInvite } from "@/lib/names/officer";
+import { saveName } from "@/lib/names/save";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { CopyAddress } from "../ui/copy-address";
@@ -10,9 +12,10 @@ import { Notice } from "../ui/notice";
 import { TextField } from "../ui/text-field";
 import { useAction } from "../use-action";
 import { useNames } from "./names-provider";
+import { PasskeyNotice } from "./passkey-button";
 import { PersonName } from "./person-name";
 
-/** Lets somebody with the invite link save a name for their wallet, once. */
+/** Lets somebody save a name for their wallet, once. */
 export function YourName({
   groupId,
   code,
@@ -20,16 +23,23 @@ export function YourName({
   belongs,
 }: {
   groupId: number;
-  code: string;
+  /** Without one, their passkey gets it. That only works for those who belong. */
+  code: string | undefined;
   address: string;
   /** Whether they are an officer or a member already. */
   belongs: boolean;
 }) {
-  const { names } = useNames();
+  const { names, reload } = useNames();
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<{ typed: string; kept: string }>();
   const name = names?.get(address) ?? saved?.kept;
-  // Members only need this once, so there is no card to flash up before we know.
-  if (belongs && !saved && (!names || name)) return null;
+  useEffect(() => {
+    if (saved) void reload();
+  }, [saved, reload]);
+
+  // Members only need this once, so there is no card to flash up before we know. Once
+  // they save, it stays: their passkey can get the code before the name is saved.
+  if (belongs && code && !saving && !saved && (!names || name)) return null;
 
   return (
     <Card aria-labelledby="your-name" className="space-y-4">
@@ -62,13 +72,14 @@ export function YourName({
         <>
           <p className="text-pretty">
             {belongs
-              ? "The others then see it next to your address."
+              ? "The others then see it next to your address, and you see their names."
               : "An officer then sees that you want to join, and can add you."}
           </p>
           <NameForm
             groupId={groupId}
             code={code}
             address={address}
+            onSaving={() => setSaving(true)}
             onSaved={(typed, kept) => setSaved({ typed, kept })}
           />
         </>
@@ -81,32 +92,39 @@ function NameForm({
   groupId,
   code,
   address,
+  onSaving,
   onSaved,
 }: {
   groupId: number;
-  code: string;
+  code: string | undefined;
   address: string;
+  onSaving: () => void;
   onSaved: (typed: string, kept: string) => void;
 }) {
-  const { reload } = useNames();
+  const { reload, changeCode } = useNames();
   const { pending, error, run } = useAction();
   const [problem, setProblem] = useState<string>();
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const name = tidyName(String(new FormData(event.currentTarget).get("name")));
+    const name = tidyName(
+      String(new FormData(event.currentTarget).get("name")),
+    );
     const found = nameProblem(name);
     setProblem(found);
     if (found) return;
+    onSaving();
     void run(async () => {
       try {
-        onSaved(name, await joinGroup(groupId, code, address, name));
+        onSaved(
+          name,
+          await saveName({ groupId, code, address, name, onCode: changeCode }),
+        );
       } catch (cause) {
         // This also forgets the code, and the page says why.
-        if (cause instanceof BadCodeError) await reload();
+        if (code && cause instanceof BadCodeError) await reload();
         throw cause;
       }
-      void reload();
     });
   }
 
@@ -121,15 +139,39 @@ function NameForm({
         name="name"
         label="Your name"
         error={problem}
-        hint="Everybody with the invite link can see it, so do not type anything private. ChipBack saves it, not the Stellar network."
+        hint="Everybody in the group or with the invite link can see it, so do not type anything private. ChipBack saves it, not the Stellar network."
       />
-      {pending && (
-        <Notice tone="info">Saving. This can take up to a minute.</Notice>
+      {!code && (
+        <p className="text-sm text-pretty text-muted">
+          We ask for your passkey to check that you are in this group. No money
+          moves.
+        </p>
       )}
+      {pending &&
+        (code ? (
+          <Notice tone="info">Saving. This can take up to a minute.</Notice>
+        ) : (
+          <PasskeyNotice />
+        ))}
       {error && <Notice tone="error">{error}</Notice>}
       <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "Please wait…" : "Save my name"}
       </Button>
+      {!code && (
+        <div className="space-y-2">
+          <p className="text-sm text-muted">Did you save a name before?</p>
+          <Button
+            variant="secondary"
+            className="w-full"
+            disabled={pending}
+            onClick={() =>
+              run(async () => changeCode(await getInvite(groupId, address)))
+            }
+          >
+            Just show names
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

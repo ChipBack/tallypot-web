@@ -28,11 +28,11 @@ export function PayoutFacts({
         {note || <span className="text-muted">No reason given</span>}
       </Fact>
       <Fact label="Asked for by">
-        <Address address={requested_by} viewer={viewer} short />
+        <Address address={requested_by} viewer={viewer} show="short" />
       </Fact>
       {approved_by && (
         <Fact label="Approved by">
-          <Address address={approved_by} viewer={viewer} short />
+          <Address address={approved_by} viewer={viewer} show="short" />
         </Fact>
       )}
     </dl>
