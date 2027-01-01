@@ -86,6 +86,12 @@ describe("saved codes", () => {
     expect(invite.savedCodes(5)).toEqual(["works"]);
   });
 
+  it("lists the groups that have one, lowest number first", () => {
+    for (const id of [12, 7, 3]) invite.rememberCode(id, "code");
+    invite.forgetCode(7, "code");
+    expect(invite.savedGroups()).toEqual([3, 12]);
+  });
+
   it("does not grow without end", () => {
     for (const code of ["a", "b", "c", "d"]) invite.rememberCode(5, code);
     expect(invite.savedCodes(5)).toEqual(["d", "c", "b"]);

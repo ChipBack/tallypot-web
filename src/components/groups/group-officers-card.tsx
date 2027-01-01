@@ -63,9 +63,18 @@ function EndedProposals({
           </Pill>
           <p className="text-sm text-pretty text-muted">
             A request to replace{" "}
-            <Address address={proposal.old} viewer={viewer?.address} short />{" "}
+            <Address
+              address={proposal.old}
+              viewer={viewer?.address}
+              show="inline"
+            />{" "}
             with{" "}
-            <Address address={proposal.new} viewer={viewer?.address} short />.{" "}
+            <Address
+              address={proposal.new}
+              viewer={viewer?.address}
+              show="inline"
+            />
+            .{" "}
             {state === "expired"
               ? `It ran out on ${formatDate(proposal.expires_at)}.`
               : "The officers have changed since, so nobody can approve it."}

@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 import { BadCodeError, fetchNames } from "@/lib/names/backend";
@@ -15,7 +16,8 @@ import {
   rememberCode,
   savedCodes,
 } from "@/lib/names/invite";
-import type { Names } from "@/lib/names/name";
+import { loadKnownNames } from "@/lib/names/known";
+import { findSharedNames, type Names } from "@/lib/names/name";
 import { useLoad } from "../use-load";
 import { useRefresh } from "../use-refresh";
 
@@ -24,6 +26,8 @@ const REFRESH_MS = 30_000;
 interface NamesContextValue {
   /** Missing without a code, and until they have loaded once. */
   names?: Names;
+  /** The addresses whose name somebody else has too. */
+  sharedNames: ReadonlySet<string>;
   /** The group's invite code, if this device has one. */
   code?: string;
   /** Whether the last code we had was refused. */
@@ -34,12 +38,14 @@ interface NamesContextValue {
   changeCode: (code: string) => void;
 }
 
-const NamesContext = createContext<NamesContextValue>({
+const NO_NAMES: NamesContextValue = {
+  sharedNames: new Set(),
   codeFailed: false,
   failed: false,
   reload: async () => {},
   changeCode: () => {},
-});
+};
+const NamesContext = createContext(NO_NAMES);
 
 /**
  * The names people typed in one group. They come from the backend, unlike the rest of
@@ -70,6 +76,7 @@ export function NamesProvider({
     }, [groupId, code]),
   );
   useRefresh(reload, REFRESH_MS);
+  const sharedNames = useSharedNames(data);
 
   const changeCode = useCallback(
     (next: string) => {
@@ -99,6 +106,7 @@ export function NamesProvider({
     <NamesContext
       value={{
         names: data,
+        sharedNames,
         code,
         codeFailed,
         failed: error !== undefined,
@@ -110,6 +118,32 @@ export function NamesProvider({
     </NamesContext>
   );
 }
+
+/**
+ * The names from all the groups this device has a code for, for a list that is not about
+ * one group. Nothing waits for them, and nothing is asked for unless they are `needed`.
+ */
+export function KnownNamesProvider({
+  needed,
+  children,
+}: {
+  needed: boolean;
+  children: ReactNode;
+}) {
+  const { data: names } = useLoad(
+    useCallback(async () => (needed ? loadKnownNames() : undefined), [needed]),
+  );
+  const sharedNames = useSharedNames(names);
+
+  return (
+    <NamesContext value={{ ...NO_NAMES, names, sharedNames }}>
+      {children}
+    </NamesContext>
+  );
+}
+
+const useSharedNames = (names: Names | undefined) =>
+  useMemo(() => findSharedNames(names ?? new Map()), [names]);
 
 /** Empty on pages that are not about one group. */
 export const useNames = () => useContext(NamesContext);

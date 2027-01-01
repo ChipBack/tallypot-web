@@ -19,7 +19,7 @@ export interface GroupPageData {
   id: number;
   group: Group;
   members: string[];
-  /** Officers who cannot pay, because the contract lets only members do that. */
+  /** They can run the group, but the contract only lets members pay. */
   officersNotMembers: string[];
   /** Which page of members this is, from 0. */
   membersPage: number;

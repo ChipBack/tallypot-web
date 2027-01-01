@@ -31,8 +31,12 @@ export function ProposalCard({
       <SwapFacts swap={proposal} viewer={viewer?.address} />
       <p className="text-sm text-muted">
         Asked for by{" "}
-        <Address address={proposal.proposer} viewer={viewer?.address} short />.
-        Can be approved until {formatDate(proposal.expires_at)}.
+        <Address
+          address={proposal.proposer}
+          viewer={viewer?.address}
+          show="inline"
+        />
+        . Can be approved until {formatDate(proposal.expires_at)}.
       </p>
       {viewer?.isOfficer &&
         (problem ? (

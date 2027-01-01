@@ -6,7 +6,7 @@ import { Address } from "../ui/address";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { AddMembersForm } from "./add-members-form";
-import { addMembersAction } from "./group-actions";
+import { AddOfficersForm } from "./add-officers-form";
 import type { GroupPartProps } from "./group-view";
 
 export function GroupMembersCard({
@@ -31,27 +31,6 @@ export function GroupMembersCard({
             : `${group.member_count} in total`}
         </p>
       </div>
-      {viewer?.isOfficer && officersNotMembers.length > 0 && (
-        <div className="space-y-3 rounded-control bg-warning-soft p-4">
-          <p className="text-pretty text-warning">
-            {officersNotMembers.length === 1
-              ? "One officer is not a member yet, so they cannot pay."
-              : `${officersNotMembers.length} officers are not members yet, so they cannot pay.`}
-          </p>
-          <Button
-            className="w-full"
-            onClick={() =>
-              onAction(
-                addMembersAction(viewer.address, data.id, officersNotMembers),
-              )
-            }
-          >
-            {officersNotMembers.length === 1
-              ? "Add this officer as a member"
-              : "Add these officers as members"}
-          </Button>
-        </div>
-      )}
       {viewer?.isOfficer && (
         <JoinedPeople
           data={data}
@@ -77,11 +56,30 @@ export function GroupMembersCard({
             Add members
           </Button>
         ))}
+      {viewer?.isOfficer &&
+        officersNotMembers.length > 0 &&
+        (form === "officers" ? (
+          <AddOfficersForm
+            groupId={data.id}
+            officer={viewer.address}
+            officersNotMembers={officersNotMembers}
+            onAction={onAction}
+            onClose={() => onForm(undefined)}
+          />
+        ) : (
+          <Button
+            variant="secondary"
+            className="w-full"
+            onClick={() => onForm("officers")}
+          >
+            Add officers as members
+          </Button>
+        ))}
       {members.length > 0 && (
         <ul className="divide-y divide-border">
           {members.map((member) => (
             <li key={member} className="py-3">
-              <Address address={member} viewer={viewer?.address} short />
+              <Address address={member} viewer={viewer?.address} show="short" />
             </li>
           ))}
         </ul>

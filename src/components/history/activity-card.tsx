@@ -88,10 +88,10 @@ function Activity({ groupId, collectionId, titles, viewer }: ActivityProps) {
             return {
               what: (
                 <>
-                  {by && <Address address={by} viewer={viewer} short />}{" "}
+                  {by && <Address address={by} viewer={viewer} show="inline" />}{" "}
                   {before}{" "}
                   {address && (
-                    <Address address={address} viewer={viewer} short />
+                    <Address address={address} viewer={viewer} show="inline" />
                   )}{" "}
                   {after}
                 </>

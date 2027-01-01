@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { rpcServer } from "../stellar";
 import { transferXlm } from "../transfers";
 import { loadKit } from "../wallet/kit";
-import { NotOfficerError, post, wakeBackend } from "./backend";
+import { NotKnownError, post, wakeBackend } from "./backend";
 import { getInvite, removeName, replaceInvite } from "./officer";
 
 vi.mock("../wallet/kit");
@@ -35,13 +35,15 @@ beforeEach(() => {
   vi.mocked(loadKit).mockResolvedValue({
     kit: { relayer: { send }, sign },
   } as never);
-  vi.mocked(transferXlm).mockReturnValue({ prepare: async () => ({}) } as never);
+  vi.mocked(transferXlm).mockReturnValue({
+    prepare: async () => ({}),
+  } as never);
   vi.spyOn(rpcServer, "getLatestLedger").mockResolvedValue({
     sequence: 100,
   } as never);
 });
 
-describe("asking as an officer", () => {
+describe("asking with the passkey", () => {
   it("signs a transfer of nothing to yourself and never sends it", async () => {
     vi.mocked(post).mockResolvedValue({ code: "abc" });
     expect(await getInvite(5, "CADA")).toBe("abc");
@@ -70,7 +72,7 @@ describe("asking as an officer", () => {
   it("waits for a new group without asking for the passkey again", async () => {
     vi.useFakeTimers();
     vi.mocked(post)
-      .mockRejectedValueOnce(new NotOfficerError("not yet"))
+      .mockRejectedValueOnce(new NotKnownError("not yet"))
       .mockResolvedValue({ code: "abc" });
     const asking = getInvite(5, "CADA");
     await vi.runAllTimersAsync();

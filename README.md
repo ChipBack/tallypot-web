@@ -40,11 +40,13 @@ out of their wallet.
 - See the balance or hide it, copy the address and get test money
 - Send test XLM to another address
 - See your groups, create one with 3 to 5 officers, and copy an invite for it
-- As an officer: add up to 20 members at once, start a collection, and replace another
-  officer once a second one approves
+- As an officer: add up to 20 members at once, pick which officers also become members,
+  start a collection, and replace another officer once a second one approves
+- Type your name in a group, after creating it or once you are added. Names then show
+  first, with the address beside or under them
 - Make an invite link, so that people type their name and an officer adds them without
-  copying addresses. Their names then show beside the addresses. **My groups** also takes a
-  pasted invite, for the app on an iPhone's Home Screen, which cannot open links from Safari
+  copying addresses. **My groups** also takes a pasted invite, for the app on an iPhone's
+  Home Screen, which cannot open links from Safari
 - Open a collection by its number: see the progress, the officers and who has paid,
   pay in, and refund anyone who paid if the target was missed
 - Ask for a payout, approve someone else's, and cancel your own
@@ -99,8 +101,9 @@ coming back to that page after 5 minutes away. A tap or any key skips it. The ap
 **History** and **Activity** come from the backend, which reads the contract's events and
 keeps a record of XLM sent through its relay. **History** is one list for the wallet. It
 leaves out rows in another token, because anyone can make a worthless one and send it to
-somebody. For **Send money** it shows the other wallet's short address and no name, because
-names belong to one group.
+somebody. For **Send money** it shows the other wallet's short address, with a name if
+one of the groups this device has a code for knows it. If several do, it always takes the one
+from the group with the lowest number. The list does not wait for names.
 
 Test money does not go through the relay, so the page says that it is not listed. The page
 also says that older entries can be missing: the backend's README explains when its records
@@ -129,16 +132,20 @@ The backend keeps the names and the invite codes; its README describes both. The
 `src/lib/names` and `src/components/names` follows these rules:
 
 - **Nobody checks a name.** Anyone with the link can type any name, for any address, and two
-  people can type the same one. So a name is only ever shown beside an address. Where money
-  or rights are at stake the whole address stays, and the name says that it is unchecked
+  people can type the same one. So a name comes first, but never without its address. Where
+  money or rights are at stake the whole address stays, and the name says that it is
+  unchecked. Names that look the same in one group get a warning
+- **The link is not needed.** An officer or member without the code can get it with their
+  passkey, in the card that asks for their name on the group page. If saving the name then
+  fails, trying again does not ask for the passkey
 - **The code stays private.** It is in the link after the `#`, which browsers do not send to
   servers. The app takes it out of the address bar, keeps it on the device, and sends it only
   to the backend. If an old link is opened later, the app goes back to the code that works
-- **Officers prove who they are** to make or replace a link, or to remove a name. Their
-  passkey signs a transfer of 0 XLM to themselves. That goes to the backend, which only checks
+- **People prove who they are** to get the code. Only officers can replace it or remove a
+  name. Their passkey signs a transfer of 0 XLM to themselves. That goes to the backend, which only checks
   it, and never to the relay
 - **Nothing waits for names.** If the backend is away or the code was replaced, the pages show
-  addresses, as they do for people who never had a link
+  addresses, as they do for people outside the group
 
 ## Payout alerts
 
@@ -222,9 +229,11 @@ OFFICER=my-identity pnpm test:groups
 
 ### Check names and invite links
 
-An officer makes a link, and a new person joins with it, is added and pays. Others type the
-same name and names that try to break the page. The check then replaces the link, removes a
-name, and looks at what people without a working link see. It takes about 6 minutes. The
+Two officers save their names without a link. A new person joins with the link, is added and
+pays. Others type the same name and names that try to break the page. The member then gets the
+names on a new phone with the passkey alone, and sends money to see a name in the history. The
+check also replaces the link, removes a name, and looks at what people without a working link
+see. It takes about 8 minutes. The
 backend needs its database and must use the same contract.
 
 ```sh

@@ -21,3 +21,24 @@ export function nameProblem(name: string): string | undefined {
   }
   return undefined;
 }
+
+/** What looks the same to people: spaces, and characters that draw nothing, are left out. */
+const lookOf = (name: string) =>
+  name
+    .normalize("NFKC")
+    .replace(/[\s\u2800\p{Default_Ignorable_Code_Point}]/gu, "")
+    .toLowerCase()
+    .normalize("NFKC");
+
+/** The addresses whose name somebody else has too, however each of them typed it. */
+export function findSharedNames(names: Names): ReadonlySet<string> {
+  const firstWith = new Map<string, string>();
+  const shared = new Set<string>();
+  for (const [address, name] of names) {
+    const look = lookOf(name);
+    const first = firstWith.get(look);
+    if (first) shared.add(first).add(address);
+    else firstWith.set(look, address);
+  }
+  return shared;
+}
